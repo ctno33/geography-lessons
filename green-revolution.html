@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Can You Feed the World? — Predict &amp; Compare with Norman Borlaug</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & RESET
+       Warm agricultural-science palette adapted for high readability
+       ===================================================================== */
+    :root {
+      --bg-cream: #FAF6EE;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F3ECE0;
+      --border: #E5DCCB;
+      --border-strong: #D0C3AA;
+      --green: #1F5C3A;
+      --green-dark: #154128;
+      --green-light: #E7F2EC;
+      --amber: #D98A16;
+      --amber-bg: #FDECC8;
+      --amber-border: #E6B35A;
+      --rust: #B84A27;
+      --rust-bg: #FCECE6;
+      --text: #243028;
+      --text-muted: #526158;
+      --shadow-sm: 0 2px 8px rgba(36, 48, 40, 0.06);
+      --shadow-md: 0 10px 28px rgba(36, 48, 40, 0.10);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --font-serif: Georgia, 'Times New Roman', Times, serif;
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-cream);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: var(--font-serif);
+      color: var(--text);
+      line-height: 1.25;
+      margin-top: 0;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    /* =====================================================================
+       VOCABULARY HIGHLIGHT PILLS (MANDATORY EMPHASIS)
+       Every occurrence of resistant, high-yield, epidemic, sufficient
+       ===================================================================== */
+    .vocab-word {
+      display: inline-block;
+      background: var(--amber-bg);
+      color: #2B1C00;
+      font-weight: 700;
+      padding: 0.04em 0.42em;
+      margin: 0 0.05em;
+      border-radius: 999px;
+      border: 1px solid var(--amber-border);
+      border-bottom: 2px dotted var(--amber);
+      cursor: pointer;
+      line-height: 1.35;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .vocab-word:hover,
+    .vocab-word:focus-visible {
+      background: #FBD997;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(217, 138, 22, 0.28);
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       HEADER, STEPPER & STICKY KEY VOCABULARY STRIP
+       ===================================================================== */
+    .top-chrome {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 246, 238, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .top-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0.65rem 1rem 0.6rem;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.5rem;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--green-dark);
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .brand-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.2rem 0.65rem;
+    }
+
+    /* Horizontal Progress Stepper */
+    .stepper {
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+      padding-bottom: 0.45rem;
+      scrollbar-width: thin;
+    }
+
+    .step-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.34rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .step-btn:hover {
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    .step-btn.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #FFFFFF;
+    }
+
+    .step-btn.done:not(.active) {
+      background: var(--green-light);
+      border-color: #9AC6AC;
+      color: var(--green-dark);
+    }
+
+    .step-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    .step-btn.active .step-dot {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    .step-btn.done:not(.active) .step-dot {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+
+    /* Sticky Vocabulary Strip */
+    .vocab-strip {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      padding-top: 0.4rem;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 0.82rem;
+    }
+
+    .vocab-strip-label {
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 0.15rem;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .vocab-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.24rem 0.68rem;
+      border-radius: 999px;
+      background: var(--amber-bg);
+      color: #2B1C00;
+      border: 1px solid var(--amber-border);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .vocab-pill-btn:hover {
+      background: #FBD997;
+      transform: translateY(-1px);
+    }
+
+    .vocab-check-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      font-size: 0.68rem;
+      border: 1px solid rgba(43, 28, 0, 0.25);
+      background: rgba(255, 255, 255, 0.75);
+      color: transparent;
+    }
+
+    .vocab-pill-btn.seen .vocab-check-dot {
+      background: var(--green);
+      border-color: var(--green);
+      color: #FFFFFF;
+    }
+
+    /* =====================================================================
+       MAIN CONTAINER & CARDS
+       ===================================================================== */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3.5rem;
+    }
+
+    .view-panel {
+      animation: fadeSlideIn 0.28s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.6rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 1.15rem;
+        border-radius: var(--radius-md);
+      }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.78rem 1.35rem;
+      border-radius: 999px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(31, 92, 58, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--green-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #1F1400;
+      box-shadow: 0 4px 12px rgba(217, 138, 22, 0.25);
+    }
+
+    .btn-amber:hover:not(:disabled) {
+      background: #C47A0E;
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #E9DEC9;
+    }
+
+    .btn-sm {
+      padding: 0.48rem 0.95rem;
+      font-size: 0.86rem;
+    }
+
+    /* =====================================================================
+       WELCOME HERO
+       ===================================================================== */
+    .hero {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F7F1E3 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 1.5rem;
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    @media (max-width: 760px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 1.35rem;
+      }
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.6vw, 2.55rem);
+      margin-bottom: 0.75rem;
+      color: var(--green-dark);
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--text);
+      margin: 0 0 1.25rem;
+    }
+
+    .name-input-row {
+      display: flex;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      align-items: stretch;
+    }
+
+    .text-input {
+      flex: 1 1 210px;
+      padding: 0.72rem 1rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(31, 92, 58, 0.14);
+    }
+
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .vocab-preview-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .vocab-preview-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--amber);
+    }
+
+    .vocab-preview-card h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.08rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .vocab-preview-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       CHALLENGE VIEW
+       ===================================================================== */
+    .challenge-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.22rem 0.68rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .tag-green {
+      background: var(--green-light);
+      color: var(--green-dark);
+    }
+
+    .tag-rust {
+      background: var(--rust-bg);
+      color: var(--rust);
+    }
+
+    .tag-amber {
+      background: var(--amber-bg);
+      color: #5A3B00;
+    }
+
+    .problem-box {
+      background: #FBF8F1;
+      border-left: 5px solid var(--rust);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 1rem 1.15rem;
+      margin: 0.9rem 0 1.25rem;
+      font-size: 1.02rem;
+    }
+
+    .problem-box.positive-tone {
+      border-left-color: var(--amber);
+    }
+.challenge-top-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 1.25rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.challenge-top-layout .problem-box {
+  margin-bottom: 0;
+}
+
+.challenge-hero-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 720px) {
+  .challenge-top-layout {
+    grid-template-columns: 1fr;
+  }
+}
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .option-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.95rem 1rem;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: #FFFFFF;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 0.95rem;
+      line-height: 1.45;
+      transition: all 0.14s ease;
+    }
+
+    .option-card:hover:not(.locked) {
+      border-color: var(--green);
+      background: #F8FCF9;
+      transform: translateY(-1px);
+    }
+
+    .option-card.selected {
+      border-color: var(--green);
+      background: var(--green-light);
+      box-shadow: 0 4px 12px rgba(31, 92, 58, 0.12);
+    }
+
+    .option-card.borlaug-highlight {
+      border-color: var(--green);
+      background: var(--green-light);
+    }
+
+    .option-letter {
+      flex: 0 0 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg-soft);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-card.selected .option-letter,
+    .option-card.borlaug-highlight .option-letter {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+
+    .prediction-note-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 0.38rem;
+      color: var(--text);
+    }
+
+    .textarea {
+      width: 100%;
+      min-height: 76px;
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #FFFFFF;
+      resize: vertical;
+    }
+
+    .textarea:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(31, 92, 58, 0.14);
+    }
+
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 1.15rem;
+    }
+
+    /* Reveal & Compare Section */
+    .reveal-section {
+      margin-top: 1.4rem;
+      padding-top: 1.4rem;
+      border-top: 2px dashed var(--border-strong);
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.8rem 1.05rem;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      margin-bottom: 1rem;
+      font-size: 0.98rem;
+    }
+
+    .status-match {
+      background: var(--green-light);
+      color: var(--green-dark);
+      border: 1px solid #9AC6AC;
+    }
+
+    .status-learn {
+      background: var(--amber-bg);
+      color: #4D3100;
+      border: 1px solid var(--amber-border);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+    }
+
+    @media (max-width: 720px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .compare-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+    }
+
+    .compare-card.borlaug {
+      background: #F4F9F6;
+      border-color: #B4D4C1;
+    }
+
+    .compare-card.critics {
+      background: #FCF5F2;
+      border-color: #E7C3B6;
+    }
+
+    .compare-card h3 {
+      font-size: 1.06rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .compare-card p {
+      margin: 0.45rem 0;
+      font-size: 0.95rem;
+    }
+
+    .student-quote {
+      margin-top: 0.65rem;
+      padding: 0.6rem 0.8rem;
+      background: #FFFFFF;
+      border-left: 3px solid var(--green);
+      border-radius: 6px;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .key-fact {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1.05rem;
+      font-size: 0.94rem;
+      margin: 0.9rem 0;
+    }
+
+    /* Interactive SVG Simulation Boxes */
+    .sim-box {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin: 1rem 0;
+      text-align: center;
+    }
+
+    .sim-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.7rem;
+      text-align: left;
+    }
+
+    .sim-box svg {
+      width: 100%;
+      max-width: 720px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Wheat Rain/Wind Simulation transitions */
+    .stalk-group {
+      transform-origin: bottom center;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .tall-stalk-1 { transform-origin: 180px 215px; }
+    .tall-stalk-2 { transform-origin: 215px 215px; }
+    .tall-stalk-3 { transform-origin: 250px 215px; }
+    .dwarf-stalk-1 { transform-origin: 480px 215px; }
+    .dwarf-stalk-2 { transform-origin: 515px 215px; }
+    .dwarf-stalk-3 { transform-origin: 550px 215px; }
+
+    .storm-active .tall-stalk-1 { transform: rotate(52deg); }
+    .storm-active .tall-stalk-2 { transform: rotate(62deg); }
+    .storm-active .tall-stalk-3 { transform: rotate(48deg); }
+    .storm-active .dwarf-stalk-1 { transform: rotate(6deg); }
+    .storm-active .dwarf-stalk-2 { transform: rotate(9deg); }
+    .storm-active .dwarf-stalk-3 { transform: rotate(5deg); }
+
+    .rain-layer {
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .storm-active .rain-layer {
+      opacity: 1;
+    }
+
+    /* Grain Bar Explorer */
+    .grain-toggle-group {
+      display: inline-flex;
+      background: var(--bg-soft);
+      padding: 0.25rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .grain-toggle-btn {
+      border: none;
+      background: transparent;
+      padding: 0.42rem 0.95rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .grain-toggle-btn.active {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+
+    .bar-row {
+      margin: 0.75rem 0;
+      text-align: left;
+    }
+
+    .bar-label-line {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .bar-track {
+      height: 24px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Timeline strip (Challenge 5) */
+    .timeline-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.9rem;
+    }
+
+    .timeline-item {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.7rem;
+      font-size: 0.82rem;
+    }
+
+    .timeline-item strong {
+      display: block;
+      color: var(--green-dark);
+      font-size: 0.9rem;
+    }
+
+    /* =====================================================================
+       VOCABULARY MASTERY QUIZ
+       ===================================================================== */
+    .quiz-item {
+      background: #FBF8F1;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.05rem 1.15rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .quiz-sentence {
+      font-size: 1.03rem;
+      margin: 0 0 0.75rem;
+      font-weight: 500;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 112px;
+      text-align: center;
+      border-bottom: 2.5px dashed var(--green);
+      padding: 0 0.4rem;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+
+    .blank-slot.filled {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: 999px;
+      color: #2B1C00;
+    }
+
+    .quiz-choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .quiz-choice-btn {
+      padding: 0.42rem 0.88rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .quiz-choice-btn:hover {
+      border-color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .quiz-choice-btn.correct {
+      background: var(--green);
+      border-color: var(--green);
+      color: #FFFFFF;
+    }
+
+    .quiz-choice-btn.wrong {
+      background: var(--rust-bg);
+      border-color: var(--rust);
+      color: var(--rust);
+    }
+
+    .quiz-feedback {
+      margin-top: 0.55rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .quiz-feedback.ok { color: var(--green-dark); }
+    .quiz-feedback.hint { color: var(--rust); }
+
+    /* =====================================================================
+       SUMMARY REPORT
+       ===================================================================== */
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.9rem;
+      margin: 1rem 0 1.4rem;
+    }
+
+    .score-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .score-value {
+      font-family: var(--font-serif);
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      line-height: 1.1;
+    }
+
+    .score-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .summary-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table.summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      background: #FFFFFF;
+    }
+
+    .summary-table th {
+      background: var(--green);
+      color: #FFFFFF;
+      text-align: left;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.88rem;
+    }
+
+    .summary-table td {
+      padding: 0.85rem 0.9rem;
+      border-top: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 0.9rem;
+    }
+
+    .word-detector-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+    }
+
+    .detect-badge {
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-soft);
+      color: var(--text-muted);
+    }
+
+    .detect-badge.used {
+      background: var(--green-light);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    /* =====================================================================
+       VOCABULARY POPOVER MODAL & TOAST
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 30, 24, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.16s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      max-width: 460px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+      border-top: 6px solid var(--amber);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 0.85rem;
+      right: 0.85rem;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-word {
+      font-family: var(--font-serif);
+      font-size: 1.6rem;
+      color: var(--green-dark);
+      margin: 0 0 0.35rem;
+    }
+
+    .modal-example {
+      background: var(--bg-soft);
+      border-left: 4px solid var(--amber);
+      padding: 0.7rem 0.9rem;
+      border-radius: 0 8px 8px 0;
+      margin: 0.85rem 0 0;
+      font-size: 0.94rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--green-dark);
+      color: #FFFFFF;
+      padding: 0.65rem 1.2rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 120;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =====================================================================
+       PRINT STYLESHEET (Clean Student Worksheet)
+       ===================================================================== */
+    @media print {
+      .top-chrome,
+      .no-print,
+      .modal-backdrop,
+      .toast {
+        display: none !important;
+      }
+
+      body {
+        background: #FFFFFF;
+        color: #000000;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .card {
+        box-shadow: none;
+        border: 1px solid #CCC;
+        page-break-inside: avoid;
+      }
+
+      .vocab-word {
+        background: #FDECC8 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =================================================================
+       STICKY HEADER, STEPPER & KEY VOCABULARY STRIP
+       ================================================================= -->
+  <header class="top-chrome">
+    <div class="top-inner">
+      <div class="brand-row">
+        <button class="brand-title" id="homeLogoBtn" type="button" aria-label="Go to Welcome Screen">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 22V4" stroke="#1F5C3A" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M12 8C9 8 7 6 7 3.5C9.5 3.5 12 5.5 12 8Z" fill="#D98A16"/>
+            <path d="M12 8C15 8 17 6 17 3.5C14.5 3.5 12 5.5 12 8Z" fill="#D98A16"/>
+            <path d="M12 13C8.8 13 6.5 10.8 6.5 8C9.3 8 12 10.2 12 13Z" fill="#E6A432"/>
+            <path d="M12 13C15.2 13 17.5 10.8 17.5 8C14.7 8 12 10.2 12 13Z" fill="#E6A432"/>
+            <path d="M12 18C9 18 7 16 7 13.5C9.5 13.5 12 15.5 12 18Z" fill="#1F5C3A"/>
+            <path d="M12 18C15 18 17 16 17 13.5C14.5 13.5 12 15.5 12 18Z" fill="#1F5C3A"/>
+          </svg>
+          Can You Feed the World?
+        </button>
+        <span class="brand-badge" id="studentBadge">Student Explorer</span>
+      </div>
+
+      <nav class="stepper" id="stepperNav" aria-label="Activity progress"></nav>
+
+      <div class="vocab-strip" aria-label="Key vocabulary words">
+        <span class="vocab-strip-label">Key Words (click):</span>
+        <div id="vocabStripPills" style="display:flex; gap:0.4rem; flex-wrap:wrap;"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =================================================================
+       MAIN APP ROOT
+       ================================================================= -->
+  <main class="container" id="appRoot"></main>
+
+  <!-- =================================================================
+       VOCABULARY DEFINITION MODAL
+       ================================================================= -->
+  <div class="modal-backdrop" id="vocabModal" role="dialog" aria-modal="true" aria-labelledby="modalWordTitle">
+    <div class="modal-card">
+      <button class="modal-close" id="closeModalBtn" type="button" aria-label="Close definition">&times;</button>
+      <span class="tag tag-amber" style="margin-bottom:0.45rem; display:inline-block;">Key Vocabulary</span>
+      <h2 class="modal-word" id="modalWordTitle">Word</h2>
+      <p id="modalWordDef" style="font-size:1.03rem; margin:0;"></p>
+      <div class="modal-example" id="modalWordExample"></div>
+      <div style="margin-top:1.1rem; text-align:right;">
+        <button class="btn btn-primary btn-sm" id="gotItModalBtn" type="button">Got It!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toastMsg" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =================================================================
+         1. VOCABULARY DATA & INLINE HIGHLIGHT HELPER
+         Guarantees every appearance of the 4 focus words is highlighted
+         and clickable without breaking HTML attributes.
+         ================================================================= */
+      const VOCAB = {
+        'resistant': {
+          word: 'resistant',
+          definition: 'Able to fight off or survive a disease, fungus, or pest (like wheat that survives stem rust).',
+          example: 'Example: Borlaug crossbred thousands of plants to grow wheat that was resistant to deadly stem rust fungus.'
+        },
+        'high-yield': {
+          word: 'high-yield',
+          definition: 'Producing a much larger amount of crop or food on the same amount of land.',
+          example: 'Example: The new high-yield wheat grew heavier heads of grain on every acre.'
+        },
+        'epidemic': {
+          word: 'epidemic',
+          definition: 'A rapid, widespread outbreak of disease that affects huge numbers of plants, animals, or people at the same time.',
+          example: 'Example: In 1954, a stem rust epidemic wiped out three-quarters of the durum pasta wheat in the U.S. Midwest.'
+        },
+        'sufficient': {
+          word: 'sufficient',
+          definition: "Enough to meet everyone's needs without depending on outside help (like a country growing enough wheat to feed its own people).",
+          example: 'Example: By 1956, Mexico grew enough wheat to become food sufficient.'
+        }
+      };
+
+      const VOCAB_REGEX = /\b(high-yield|resistant|epidemic|sufficient)\b/gi;
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /**
+       * Wraps all occurrences of resistant, high-yield, epidemic, and sufficient
+       * in clickable .vocab-word spans while leaving existing HTML tags untouched.
+       */
+      function highlightVocab(htmlString) {
+        return htmlString.split(/(<[^>]+>)/g).map(function (segment) {
+          if (segment.startsWith('<')) return segment;
+          return segment.replace(VOCAB_REGEX, function (match) {
+            const key = match.toLowerCase();
+            return '<span class="vocab-word" role="button" tabindex="0" data-vocab="' + key + '" aria-label="Definition of ' + key + '">' + match + '</span>';
+          });
+        }).join('');
+      }
+
+      /* =================================================================
+         2. CHALLENGES & VOCAB QUIZ DATA
+         Grounded in PBS American Experience & adapted LA Times obituary
+         ================================================================= */
+      const CHALLENGES = [
+        {
+          id: 'c1',
+          num: 1,
+          yearLabel: 'Mexico, 1944',
+          title: 'The Fungus Attack',
+          tag: 'Challenge 1 of 5',
+          tagType: 'rust',
+          problem: 'Airborne stem rust fungus destroys half of Mexico\'s wheat harvest (1939–1942), putting families at risk of starvation. Traditional plant breeding takes 1 harvest per year—too slow!',
+          image: 'mexico-wheat.jpeg',
+          options: [
+            { id: 'A', text: 'Wait patiently for 10+ years growing 1 crop per year in the best soil.' },
+            { id: 'B', text: 'Crossbreed thousands of wheat types and plant TWO crops a year in two different climates to speed up breeding resistant plants.' },
+            { id: 'C', text: 'Stop growing wheat forever and only import grain from other countries.' },
+            { id: 'D', text: 'Spray huge amounts of paint over wheat stems so the fungus can\'t land.' }
+          ],
+          correctId: 'B',
+          borlaugSummary: 'Crossbred thousands of wheat strains and used "shuttle breeding" (2 crops/year) to grow resistant wheat twice as fast.',
+          revealText: 'Borlaug crossbred thousands of wheat strains from around the globe (calling it "mind-warpingly tedious") and invented <strong>shuttle breeding</strong>—growing a summer crop in high-altitude soils near Mexico City and a winter crop hundreds of miles north in the Yaqui Valley—to breed resistant wheat in half the time.',
+          keyFact: 'Within 5 years, his wheat was resistant to rust and thrived in both climates—leading to his next surprise problem!'
+        },
+        {
+          id: 'c2',
+          num: 2,
+          yearLabel: 'Mexico, 1949–1954',
+          title: 'Too Heavy to Stand',
+          tag: 'Challenge 2 of 5',
+          tagType: 'amber',
+          problem: 'Great news and bad news! Borlaug\'s resistant wheat now produces high-yield, heavy heads of grain. The bad news? Tall, slender wheat stalks flop over in wind, rain, or irrigation, ruining the crop.',
+          options: [
+            { id: 'A', text: 'Breed shorter, stronger stalks using a dwarf wheat variety so heavy grain stays upright.' },
+            { id: 'B', text: 'Put tiny wooden stakes next to millions of individual wheat plants by hand.' },
+            { id: 'C', text: 'Breed smaller, lighter grain heads so the tall stalks stop bending.' },
+            { id: 'D', text: 'Cut the plants in half right before the grain starts growing.' }
+          ],
+          correctId: 'A',
+          borlaugSummary: 'Crossed his wheat with a Japanese dwarf variety to create short-stalked, resistant, high-yield wheat that stayed upright.',
+          revealText: 'After thousands of failed attempts, Borlaug crossed his wheat with a Japanese dwarf variety. By 1954, he created short-stalked, resistant, high-yield wheat that stayed standing even when watered heavily.',
+          keyFact: 'Mexico went from importing 60% of its wheat in the early 1940s to becoming food sufficient by 1956!'
+        },
+        {
+          id: 'c3',
+          num: 3,
+          yearLabel: 'Global, 1954–1974',
+          title: 'Fighting an Epidemic Around the World',
+          tag: 'Challenge 3 of 5',
+          tagType: 'rust',
+          problem: 'In 1954, a stem rust epidemic wiped out three-quarters of U.S. durum pasta wheat. Soon after, India and Pakistan faced widespread famine as populations surged.',
+          options: [
+            { id: 'A', text: 'Keep the new high-yield seeds strictly secret in Mexico to protect local farms.' },
+            { id: 'B', text: 'Wait until the epidemic passes on its own before shipping any seeds.' },
+            { id: 'C', text: 'Share resistant, high-yield seeds widely with farmers and countries facing famine, scaling up fast so nations can become sufficient.' },
+            { id: 'D', text: 'Tell farmers to plow down millions of miles of forests to plant more old-style weak wheat.' }
+          ],
+          correctId: 'C',
+          borlaugSummary: 'Shared resistant, high-yield seeds worldwide—helping stop U.S. rust outbreaks and bringing Pakistan (1968) and India (1974) to food sufficient harvests.',
+          revealText: 'U.S. farmers quickly adopted the new resistant strains—preventing a repeat pasta wheat epidemic. In the early 1960s, Borlaug went to India and Pakistan. India ordered 18,000 tons of seed from Mexico! The harvest exploded so fast there were shortages of labor, bullock carts, jute bags, trucks, rail cars, and storage buildings.',
+          keyFact: 'Pakistan became food sufficient in 1968, and India joined it in 1974. Borlaug won the 1970 Nobel Peace Prize—and later the Presidential Medal of Freedom and Congressional Gold Medal (one of only 5 people in history to win all three).'
+        },
+        {
+          id: 'c4',
+          num: 4,
+          yearLabel: 'Global Debate, 1980s',
+          title: 'Weighing the Big Trade-Offs',
+          tag: 'Challenge 4 of 5 • Open Debate',
+          tagType: 'amber',
+          isDebate: true,
+          image: '1980s-concern.jpeg',
+          problem: 'Borlaug\'s high-yield wheat had a big catch—it needed large amounts of chemical fertilizer and water. By the 1980s, environmental groups warned fertilizers caused pollution and pushed natural fertilizers like cow manure. Meanwhile, PBS historians noted poorer farmers couldn\'t always afford fertilizer and irrigation, sparking social upheaval and environmental damage. How should countries balance feeding people and protecting the Earth?',
+          options: [
+            { id: 'A', text: 'Focus mainly on chemical fertilizers, tractors, and irrigation to keep harvests high-yield and food sufficient for billions.' },
+            { id: 'B', text: 'Switch completely to natural fertilizers like cow manure to stop chemical pollution, even if harvests drop.' },
+            { id: 'C', text: 'Combine methods—use resistant seeds carefully while cutting back waste, protecting soil/water, and helping small poor farmers afford tools.' },
+            { id: 'D', text: 'Let wealthy nations grow all the food and ship donations to poorer countries forever.' }
+          ],
+          correctId: null,
+          borlaugSummary: 'Real-world debate: Borlaug argued modern tools were needed to feed billions; critics warned of pollution, ecological harm, and social upheaval.',
+          keyFact: 'Even historians and scientists debate this challenge today! Because you weighed real-world trade-offs, you earned a Critical Thinker badge for this challenge.'
+        },
+        {
+          id: 'c5',
+          num: 5,
+          yearLabel: 'Africa & Ug99, 1984–Today',
+          title: 'New Threats & Next Steps',
+          tag: 'Challenge 5 of 5',
+          tagType: 'green',
+          problem: 'At age 71 (1984), Borlaug answered a call from businessman Ryoichi Sasakawa (15 years older!) to help Africa—working in Benin, Ethiopia, Ghana, Nigeria, Sudan, and Tanzania. Progress was slower than in Asia because of fewer roads, less irrigation, and armed conflicts. Then in 1999, a dangerous black stem rust called Ug99 was discovered in Uganda—threatening to spark a global epidemic because it can attack older resistant wheat strains! (FAO estimates 80–90% of global wheat varieties are susceptible, and winds have already carried it to Yemen and Iran.) What should scientists and nations do next?',
+          options: [
+            { id: 'A', text: 'Stop researching wheat because Borlaug already solved hunger in the 1960s.' },
+            { id: 'B', text: 'Keep breeding new resistant, high-yield wheat (stacking multiple resistance genes) AND build roads and irrigation to help communities become sufficient.' },
+            { id: 'C', text: 'Rely on only ONE single wheat strain worldwide so every farm looks identical.' },
+            { id: 'D', text: 'Wait until Ug99 reaches every continent before starting research.' }
+          ],
+          correctId: 'B',
+          borlaugSummary: 'Keep breeding new resistant, high-yield wheat with stacked genes (like the Borlaug Global Rust Initiative) while building roads and irrigation.',
+          revealText: 'Borlaug spent his later years working across Africa despite limited roads, irrigation, and armed conflicts. Today, global efforts like the <strong>Borlaug Global Rust Initiative</strong> breed wheat with multiple stacked resistant genes so Ug99 can\'t easily cause a global epidemic and the world\'s food supply stays sufficient.',
+          keyFact: 'Borlaug showed that feeding the world is never "finished"—scientists must keep adapting as new fungi and challenges appear.'
+        }
+      ];
+
+      const QUIZ_QUESTIONS = [
+        {
+          id: 'q1',
+          before: 'Between 1939 and 1942, stem rust spread rapidly across Mexico\'s wheat fields like a crop ',
+          after: '.',
+          answer: 'epidemic',
+          hint: 'Think of the word that means a rapid, widespread outbreak of disease!'
+        },
+        {
+          id: 'q2',
+          before: 'Borlaug worked for years to crossbreed wheat that was ',
+          after: ' to deadly rust fungus.',
+          answer: 'resistant',
+          hint: 'Which word means able to fight off or survive a disease or pest?'
+        },
+        {
+          id: 'q3',
+          before: 'By combining dwarf stalks with strong genetics, scientists created ',
+          after: ' wheat that grew far more grain per acre.',
+          answer: 'high-yield',
+          hint: 'Which word means producing a much larger amount of crop on the same land?'
+        },
+        {
+          id: 'q4',
+          before: 'After years of importing 60% of its wheat, Mexico grew enough to become food ',
+          after: ' by 1956.',
+          answer: 'sufficient',
+          hint: 'Which word means enough to meet everyone\'s needs without outside help?'
+        }
+      ];
+
+      /* =================================================================
+         3. APP STATE (In-Memory Only — Safe & Offline)
+         ================================================================= */
+      const state = {
+        currentStep: 'welcome', // 'welcome' | 'c1'..'c5' | 'quiz' | 'summary'
+        studentName: '',
+        vocabSeen: {
+          'resistant': false,
+          'high-yield': false,
+          'epidemic': false,
+          'sufficient': false
+        },
+        predictions: {
+          c1: { choice: null, note: '', revealed: false },
+          c2: { choice: null, note: '', revealed: false },
+          c3: { choice: null, note: '', revealed: false },
+          c4: { choice: null, note: '', revealed: false },
+          c5: { choice: null, note: '', revealed: false }
+        },
+        quizAnswers: {
+          q1: { picked: null, correct: false },
+          q2: { picked: null, correct: false },
+          q3: { picked: null, correct: false },
+          q4: { picked: null, correct: false }
+        },
+        exitTicket: '',
+        stormOn: false,
+        grainYear: '1960'
+      };
+
+      const STEP_ORDER = [
+        { id: 'welcome', label: 'Start' },
+        { id: 'c1', label: '1. Fungus' },
+        { id: 'c2', label: '2. Stalks' },
+        { id: 'c3', label: '3. Global' },
+        { id: 'c4', label: '4. Debate' },
+        { id: 'c5', label: '5. Future' },
+        { id: 'quiz', label: 'Vocab' },
+        { id: 'summary', label: 'Report' }
+      ];
+
+      /* =================================================================
+         4. DOM REFERENCES & UTILITIES
+         ================================================================= */
+      const appRoot = document.getElementById('appRoot');
+      const stepperNav = document.getElementById('stepperNav');
+      const vocabStripPills = document.getElementById('vocabStripPills');
+      const studentBadge = document.getElementById('studentBadge');
+      const vocabModal = document.getElementById('vocabModal');
+      const modalWordTitle = document.getElementById('modalWordTitle');
+      const modalWordDef = document.getElementById('modalWordDef');
+      const modalWordExample = document.getElementById('modalWordExample');
+      const toastMsg = document.getElementById('toastMsg');
+
+      function showToast(message) {
+        toastMsg.textContent = message;
+        toastMsg.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          toastMsg.classList.remove('show');
+        }, 2500);
+      }
+
+      function openVocabModal(wordKey) {
+        const entry = VOCAB[wordKey];
+        if (!entry) return;
+        state.vocabSeen[wordKey] = true;
+        renderVocabStrip();
+        modalWordTitle.textContent = entry.word;
+        modalWordDef.textContent = entry.definition;
+        modalWordExample.textContent = entry.example;
+        vocabModal.classList.add('open');
+        document.getElementById('gotItModalBtn').focus();
+      }
+
+      function closeVocabModal() {
+        vocabModal.classList.remove('open');
+      }
+
+      function isStepDone(stepId) {
+        if (stepId === 'welcome') return true;
+        if (stepId.startsWith('c')) return state.predictions[stepId].revealed;
+        if (stepId === 'quiz') {
+          return Object.values(state.quizAnswers).every(function (a) { return a.correct; });
+        }
+        return false;
+      }
+
+      function renderStepper() {
+        stepperNav.innerHTML = STEP_ORDER.map(function (s, idx) {
+          const active = state.currentStep === s.id ? 'active' : '';
+          const done = isStepDone(s.id) ? 'done' : '';
+          const symbol = isStepDone(s.id) && state.currentStep !== s.id ? '✓' : (idx === 0 ? '★' : idx);
+          return '<button type="button" class="step-btn ' + active + ' ' + done + '" data-step="' + s.id + '">' +
+            '<span class="step-dot">' + symbol + '</span>' +
+            '<span>' + s.label + '</span>' +
+            '</button>';
+        }).join('');
+      }
+
+      function renderVocabStrip() {
+        const keys = ['resistant', 'high-yield', 'epidemic', 'sufficient'];
+        vocabStripPills.innerHTML = keys.map(function (k) {
+          const mastered = state.vocabSeen[k] || Object.values(state.quizAnswers).some(function (q, i) {
+            return q.correct && QUIZ_QUESTIONS[i].answer === k;
+          });
+          return '<button type="button" class="vocab-pill-btn ' + (mastered ? 'seen' : '') + '" data-vocab="' + k + '">' +
+            '<span>' + k + '</span>' +
+            '<span class="vocab-check-dot" aria-hidden="true">✓</span>' +
+            '</button>';
+        }).join('');
+      }
+
+      function updateBadge() {
+        studentBadge.textContent = state.studentName.trim()
+          ? 'Scientist: ' + state.studentName.trim()
+          : 'Student Explorer';
+      }
+
+      function goToStep(stepId) {
+        state.currentStep = stepId;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* =================================================================
+         5. INLINE SVG ILLUSTRATIONS & SIMULATIONS
+         ================================================================= */
+function svgHeroWheat() {
+  return '<img src="norman-borlaug.png" alt="Norman Borlaug in a Mexican wheat field holding wheat, 1970" style="width:100%; height:auto; display:block; border-radius:16px; border:1px solid #E5DCCB; box-shadow:0 4px 12px rgba(36, 48, 40, 0.10);" />';
+}     
+
+      function svgShuttleBreeding() {
+        return '<div class="sim-box">' +
+          '<div class="sim-header">' +
+          '<strong>Visual Comparison: 1 Crop/Year vs. Shuttle Breeding (2 Crops/Year)</strong>' +
+          '<span class="tag tag-green">Twice as Fast!</span>' +
+          '</div>' +
+          '<svg viewBox="0 0 720 195" role="img" aria-label="Diagram comparing 1 crop per year versus 2 crops per year shuttle breeding">' +
+          // Top lane: Traditional
+          '<rect x="14" y="14" width="692" height="68" rx="12" fill="#FBF8F1" stroke="#E5DCCB"/>' +
+          '<text x="30" y="42" font-size="13" font-weight="700" fill="#526158">Traditional Breeding</text>' +
+          '<text x="30" y="61" font-size="12" fill="#526158">1 crop/year (10+ years)</text>' +
+          '<rect x="230" y="28" width="180" height="40" rx="20" fill="#E5DCCB"/>' +
+          '<text x="320" y="53" text-anchor="middle" font-size="13" font-weight="700" fill="#243028">1 Harvest / Year</text>' +
+          '<line x1="422" y1="48" x2="670" y2="48" stroke="#C5B9A1" stroke-width="3" stroke-dasharray="7 6"/>' +
+          '<text x="550" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#B84A27">Waiting all winter…</text>' +
+          // Bottom lane: Shuttle Breeding
+          '<rect x="14" y="102" width="692" height="80" rx="12" fill="#E7F2EC" stroke="#9AC6AC"/>' +
+          '<text x="30" y="135" font-size="13" font-weight="700" fill="#154128">Borlaug\'s Shuttle Breeding</text>' +
+          '<text x="30" y="155" font-size="12" fill="#1F5C3A">2 crops/year (half the time!)</text>' +
+          '<rect x="230" y="116" width="190" height="52" rx="14" fill="#1F5C3A"/>' +
+          '<text x="325" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Summer: Highlands</text>' +
+          '<text x="325" y="155" text-anchor="middle" font-size="11" fill="#FDECC8">Near Mexico City</text>' +
+          '<path d="M428 134 H486" stroke="#D98A16" stroke-width="4" stroke-linecap="round"/>' +
+          '<polygon points="484,127 498,134 484,141" fill="#D98A16"/>' +
+          '<path d="M496 152 H438" stroke="#1F5C3A" stroke-width="4" stroke-linecap="round"/>' +
+          '<polygon points="440,145 426,152 440,159" fill="#1F5C3A"/>' +
+          '<rect x="504" y="116" width="186" height="52" rx="14" fill="#D98A16"/>' +
+          '<text x="597" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#1F1400">Winter: Yaqui Valley</text>' +
+          '<text x="597" y="155" text-anchor="middle" font-size="11" fill="#3B2700">Hundreds of miles north</text>' +
+          '</svg>' +
+          '</div>';
+      }
+
+      function svgWheatStormSim() {
+  var storm = state.stormOn;
+  return '<div class="sim-box" id="wheatStormBox">' +
+    '<div class="sim-header">' +
+    '<strong>Tall Stalks vs. Dwarf Wheat in Wind &amp; Rain</strong>' +
+    '<div class="grain-toggle-group">' +
+    '<button type="button" class="grain-toggle-btn ' + (!storm ? 'active' : '') + '" id="weatherCalmBtn">Calm Sun</button>' +
+    '<button type="button" class="grain-toggle-btn ' + (storm ? 'active' : '') + '" id="weatherStormBtn">Heavy Rain &amp; Wind</button>' +
+    '</div>' +
+    '</div>' +
+    '<svg viewBox="0 0 420 120" width="100%" style="max-width:520px; background:#eaf4f7; border:1px solid #9bb6c0; border-radius:6px;">' +
+    (storm ? '<line x1="60" y1="0" x2="40" y2="110" stroke="#4f89a8" stroke-width="1.5" stroke-dasharray="6,6"/><line x1="160" y1="0" x2="140" y2="110" stroke="#4f89a8" stroke-width="1.5" stroke-dasharray="6,6"/><line x1="290" y1="0" x2="270" y2="110" stroke="#4f89a8" stroke-width="1.5" stroke-dasharray="6,6"/>' : '') +
+    '<rect x="0" y="96" width="420" height="24" fill="#6b4c32"/>' +
+    '<path d="' + (storm ? 'M90,96 Q115,65 150,82' : 'M90,96 L90,22') + '" stroke="#b8922d" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="' + (storm ? 150 : 90) + '" cy="' + (storm ? 82 : 22) + '" r="7" fill="#e5b84b"/>' +
+    '<text x="105" y="112" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">Tall Stalk (' + (storm ? 'Collapsed!' : 'Standing') + ')</text>' +
+    '<path d="' + (storm ? 'M300,96 Q304,76 308,58' : 'M300,96 L300,56') + '" stroke="#2c7d32" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="' + (storm ? 308 : 300) + '" cy="' + (storm ? 58 : 56) + '" r="8" fill="#e5b84b"/>' +
+    '<text x="305" y="112" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">Dwarf Wheat (' + (storm ? 'Still Strong!' : 'Standing') + ')</text>' +
+    '</svg>' +
+    '</div>';
+}
+
+      function svgGrainExplorer() {
+        const is1992 = state.grainYear === '1992';
+        const grainPct = is1992 ? 100 : 36.4;
+        const grainLabel = is1992 ? '1.9 billion tons' : '692 million tons';
+        const popPct = is1992 ? 100 : 39.3;
+        const popLabel = is1992 ? '5.6 billion people' : '2.2 billion people';
+        const landPct = is1992 ? 52 : 51;
+        const landLabel = is1992 ? '+1% more land!' : 'Baseline land (1960)';
+
+        return '<div class="sim-box">' +
+          '<div class="sim-header">' +
+          '<strong>Grain Growth Explorer (1960 vs. 1992)</strong>' +
+          '<div class="grain-toggle-group" role="tablist" aria-label="Select year">' +
+          '<button type="button" class="grain-toggle-btn ' + (!is1992 ? 'active' : '') + '" data-grain-year="1960">1960</button>' +
+          '<button type="button" class="grain-toggle-btn ' + (is1992 ? 'active' : '') + '" data-grain-year="1992">1992</button>' +
+          '</div>' +
+          '</div>' +
+          '<div class="bar-row">' +
+          '<div class="bar-label-line"><span>World Grain Produced</span><span>' + grainLabel + '</span></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + grainPct + '%; background:#D98A16;"></div></div>' +
+          '</div>' +
+          '<div class="bar-row">' +
+          '<div class="bar-label-line"><span>World Population Fed</span><span>' + popLabel + '</span></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + popPct + '%; background:#1F5C3A;"></div></div>' +
+          '</div>' +
+          '<div class="bar-row">' +
+          '<div class="bar-label-line"><span>Farmland Used</span><span>' + landLabel + '</span></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + landPct + '%; background:#526158;"></div></div>' +
+          '</div>' +
+          '<p style="margin:0.65rem 0 0; font-size:0.86rem; color:var(--text-muted); text-align:left;">' +
+          (is1992
+            ? 'After Borlaug\'s techniques spread, grain nearly tripled—using only <strong>1% more land</strong>!'
+            : 'Click <strong>1992</strong> to see how much grain grew on almost the same amount of farmland.') +
+          '</p>' +
+          '</div>';
+      }
+
+      /* =================================================================
+         6. VIEW RENDERERS
+         ================================================================= */
+      function renderWelcome() {
+        const vocabCards = ['resistant', 'high-yield', 'epidemic', 'sufficient'].map(function (k) {
+          return '<button type="button" class="vocab-preview-card" data-vocab="' + k + '">' +
+            '<h3><span class="vocab-word" style="pointer-events:none;">' + k + '</span> <span style="font-size:0.85rem;color:var(--green);">Tap →</span></h3>' +
+            '<p>' + escapeHtml(VOCAB[k].definition) + '</p>' +
+            '</button>';
+        }).join('');
+
+        return '<section class="view-panel">' +
+          '<div class="hero">' +
+          '<div>' +
+          '<span class="hero-eyebrow">Interactive History &amp; Science Mission</span>' +
+          '<h1>Can You Feed the World?</h1>' +
+          highlightVocab('<p>Step into the boots of a plant scientist facing hunger crises from the 1940s to today. Make your own predictions first, then compare them to the real life\'s work of <strong>Norman Borlaug</strong>—the Iowa farm kid who led the "Green Revolution."</p>') +
+          '<div class="name-input-row">' +
+          '<input id="studentNameInput" type="text" class="text-input" placeholder="Your first name (optional, for your report)" value="' + escapeHtml(state.studentName) + '" aria-label="Student name" />' +
+          '<button type="button" class="btn btn-primary" id="startMissionBtn">Start Mission →</button>' +
+          '</div>' +
+          '</div>' +
+          '<div>' + svgHeroWheat() + '</div>' +
+          '</div>' +
+          '<div class="card">' +
+          '<h2 style="font-size:1.35rem; margin-bottom:0.35rem;">4 Key Science Words to Spot</h2>' +
+          '<p style="color:var(--text-muted); margin-top:0; font-size:0.95rem;">Click any golden word pill during your mission to see its 6th-grade definition without losing your place.</p>' +
+          '<div class="vocab-grid">' + vocabCards + '</div>' +
+          '</div>' +
+          '</section>';
+      }
+
+      function renderChallenge(challenge) {
+        const pred = state.predictions[challenge.id];
+        const chosenOpt = challenge.options.find(function (o) { return o.id === pred.choice; });
+        const nextIdx = STEP_ORDER.findIndex(function (s) { return s.id === challenge.id; }) + 1;
+        const prevIdx = nextIdx - 2;
+        const nextStepId = STEP_ORDER[nextIdx].id;
+        const prevStepId = STEP_ORDER[prevIdx].id;
+
+        const optionsHtml = challenge.options.map(function (opt) {
+          const isSelected = pred.choice === opt.id;
+          const isBorlaug = pred.revealed && !challenge.isDebate && opt.id === challenge.correctId;
+          return '<button type="button" class="option-card ' +
+            (isSelected ? 'selected ' : '') +
+            (isBorlaug ? 'borlaug-highlight ' : '') +
+            (pred.revealed ? 'locked' : '') +
+            '" data-option="' + opt.id + '" ' + (pred.revealed ? 'aria-pressed="' + isSelected + '"' : '') + '>' +
+            '<span class="option-letter">' + opt.id + '</span>' +
+            '<span>' + highlightVocab(opt.text) +
+            (isBorlaug ? ' <strong style="color:var(--green-dark); display:block; font-size:0.82rem; margin-top:0.25rem;">✓ Borlaug\'s Real Approach</strong>' : '') +
+            '</span>' +
+            '</button>';
+        }).join('');
+
+        let revealHtml = '';
+        if (pred.revealed) {
+          let bannerHtml = '';
+          if (challenge.isDebate) {
+            bannerHtml = '<div class="status-banner status-match">🏅 Critical Thinker Badge Earned! Historians still debate this trade-off today.</div>';
+          } else if (pred.choice === challenge.correctId) {
+            bannerHtml = '<div class="status-banner status-match">🎉 You thought like Norman Borlaug! Your prediction matches his real-world strategy.</div>';
+          } else {
+            bannerHtml = '<div class="status-banner status-learn">💡 Great hypothesis! Compare your prediction with what Norman Borlaug actually tried.</div>';
+          }
+
+          let extraVisual = '';
+          if (challenge.id === 'c1') extraVisual = svgShuttleBreeding();
+          if (challenge.id === 'c2') extraVisual = svgWheatStormSim();
+          if (challenge.id === 'c3') extraVisual = svgGrainExplorer();
+
+          let compareCards = '';
+          if (challenge.isDebate) {
+            compareCards = '<div class="compare-grid">' +
+              '<div class="compare-card borlaug">' +
+              '<h3>🌾 Borlaug\'s View</h3>' +
+              highlightVocab('<p>Borlaug worried natural manure alone would require huge grazing lands, eat up extra grain, and support at most about <strong>4 billion people</strong> (well under the nearly 7 billion in 2009).</p><p>He called Western lobbyists who had never felt hunger "out-of-touch" for blocking fertilizers and irrigation.</p>') +
+              '</div>' +
+              '<div class="compare-card critics">' +
+              '<h3>🌍 Critics\' &amp; PBS Historians\' View</h3>' +
+              '<p>Biographer Charles C. Mann points to "enormous social upheaval" and "huge environmental damage." Writer Raj Patel critiques large-scale industrial farming, and historian Tore Olsson connects the Green Revolution to rapid population growth, urbanization, and ecological impact.</p>' +
+              '<p>Plus, many small poor farmers struggled to afford fertilizer and water.</p>' +
+              '</div>' +
+              '</div>' +
+              '<div class="compare-card" style="margin-bottom:1rem;">' +
+              '<h3>Your Prediction</h3>' +
+              '<p><strong>' + escapeHtml(chosenOpt.id) + ')</strong> ' + highlightVocab(escapeHtml(chosenOpt.text)) + '</p>' +
+              (pred.note.trim() ? '<div class="student-quote">"' + escapeHtml(pred.note.trim()) + '"</div>' : '') +
+              '</div>';
+          } else {
+            const timelineHtml = challenge.id === 'c5'
+              ? '<div class="timeline-strip">' +
+                '<div class="timeline-item"><strong>1914</strong>Born in Cresco, Iowa</div>' +
+                '<div class="timeline-item"><strong>1942</strong>PhD in Plant Pathology</div>' +
+                '<div class="timeline-item"><strong>1944</strong>Begins Mexico wheat work</div>' +
+                '<div class="timeline-item"><strong>1970</strong>Wins Nobel Peace Prize</div>' +
+                '<div class="timeline-item"><strong>1984</strong>Starts Africa projects</div>' +
+                '<div class="timeline-item"><strong>2009</strong>Dies at 95 in Dallas, TX</div>' +
+                '</div>'
+              : '';
+
+            compareCards = '<div class="compare-grid">' +
+              '<div class="compare-card">' +
+              '<h3>🧑‍🔬 Your Prediction</h3>' +
+              '<p><strong>' + escapeHtml(chosenOpt.id) + ')</strong> ' + highlightVocab(escapeHtml(chosenOpt.text)) + '</p>' +
+              (pred.note.trim() ? '<div class="student-quote">"' + escapeHtml(pred.note.trim()) + '"</div>' : '') +
+              '</div>' +
+              '<div class="compare-card borlaug">' +
+              '<h3>🌾 Norman Borlaug\'s Real Work</h3>' +
+              highlightVocab('<p>' + challenge.revealText + '</p>') +
+              '</div>' +
+              '</div>' + timelineHtml;
+          }
+
+          revealHtml = '<div class="reveal-section">' +
+            bannerHtml +
+            compareCards +
+            extraVisual +
+            '<div class="key-fact"><strong>Key Takeaway:</strong> ' + highlightVocab(challenge.keyFact) + '</div>' +
+            '<div class="action-bar">' +
+            '<button type="button" class="btn btn-secondary" data-nav="' + prevStepId + '">← Previous</button>' +
+            '<div style="display:flex; gap:0.55rem; flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-secondary btn-sm" id="changePredBtn">Revise Prediction</button>' +
+            '<button type="button" class="btn btn-primary" data-nav="' + nextStepId + '">' +
+            (challenge.id === 'c5' ? 'Go to Vocab Check →' : 'Next Challenge →') +
+            '</button>' +
+            '</div>' +
+            '</div>' +
+            '</div>';
+        }
+
+      const topContentHtml = challenge.image
+  ? '<div class="challenge-top-layout">' +
+      '<div>' +
+        '<div class="challenge-meta">' +
+        '<span class="tag tag-' + challenge.tagType + '">' + challenge.tag + '</span>' +
+        '<span class="tag tag-green">' + challenge.yearLabel + '</span>' +
+        '</div>' +
+        '<h2 style="font-size:1.7rem; margin-bottom:0.2rem;">' + highlightVocab(challenge.title) + '</h2>' +
+        '<div class="problem-box ' + (challenge.isDebate ? 'positive-tone' : '') + '">' +
+        '<strong>The Problem:</strong> ' + highlightVocab(challenge.problem) +
+        '</div>' +
+      '</div>' +
+      '<div>' +
+        '<img class="challenge-hero-img" src="' + challenge.image + '" alt="' + escapeHtml(challenge.title) + '" />' +
+      '</div>' +
+    '</div>'
+  : '<div class="challenge-meta">' +
+    '<span class="tag tag-' + challenge.tagType + '">' + challenge.tag + '</span>' +
+    '<span class="tag tag-green">' + challenge.yearLabel + '</span>' +
+    '</div>' +
+    '<h2 style="font-size:1.7rem; margin-bottom:0.2rem;">' + highlightVocab(challenge.title) + '</h2>' +
+    '<div class="problem-box ' + (challenge.isDebate ? 'positive-tone' : '') + '">' +
+    '<strong>The Problem:</strong> ' + highlightVocab(challenge.problem) +
+    '</div>';
+
+return '<section class="view-panel card">' +
+  topContentHtml +
+          '<h3 style="font-size:1.05rem; margin-bottom:0.65rem;">Step 1: Predict the Best Strategy</h3>' +
+          '<div class="options-grid">' + optionsHtml + '</div>' +
+          '<label class="prediction-note-label" for="predictionNote">Write your own prediction (optional, 1–2 sentences):</label>' +
+          '<textarea id="predictionNote" class="textarea" placeholder="I think scientists should..." ' + (pred.revealed ? 'readonly' : '') + '>' + escapeHtml(pred.note) + '</textarea>' +
+          (!pred.revealed
+            ? '<div class="action-bar">' +
+              '<button type="button" class="btn btn-secondary" data-nav="' + prevStepId + '">← Back</button>' +
+              '<button type="button" class="btn btn-amber" id="lockCompareBtn" ' + (!pred.choice ? 'disabled' : '') + '>Lock In Prediction &amp; Compare</button>' +
+              '</div>'
+            : '') +
+          revealHtml +
+          '</section>';
+      }
+
+      function renderQuiz() {
+        const wordBank = ['resistant', 'high-yield', 'epidemic', 'sufficient'];
+        const correctCount = Object.values(state.quizAnswers).filter(function (a) { return a.correct; }).length;
+
+        const itemsHtml = QUIZ_QUESTIONS.map(function (q, idx) {
+          const ans = state.quizAnswers[q.id];
+          const buttons = wordBank.map(function (w) {
+            let cls = 'quiz-choice-btn';
+            if (ans.picked === w && ans.correct) cls += ' correct';
+            else if (ans.picked === w && !ans.correct) cls += ' wrong';
+            return '<button type="button" class="' + cls + '" data-quiz-id="' + q.id + '" data-word="' + w + '">' + w + '</button>';
+          }).join('');
+
+          const slotText = ans.correct ? ans.picked : '________';
+          const feedback = ans.picked
+            ? (ans.correct
+                ? '<div class="quiz-feedback ok">✓ Correct! "' + q.answer + '" fits perfectly.</div>'
+                : '<div class="quiz-feedback hint">Try again! Hint: ' + q.hint + '</div>')
+            : '';
+
+          return '<div class="quiz-item">' +
+            '<p class="quiz-sentence"><strong>' + (idx + 1) + '.</strong> ' + escapeHtml(q.before) +
+            '<span class="blank-slot ' + (ans.correct ? 'filled' : '') + '">' + slotText + '</span>' +
+            escapeHtml(q.after) + '</p>' +
+            '<div class="quiz-choices">' + buttons + '</div>' +
+            feedback +
+            '</div>';
+        }).join('');
+
+        return '<section class="view-panel card">' +
+          '<div class="challenge-meta">' +
+          '<span class="tag tag-amber">Vocabulary Mastery Check</span>' +
+          '<span class="tag tag-green">' + correctCount + ' / 4 Mastered</span>' +
+          '</div>' +
+          '<h2 style="font-size:1.7rem; margin-bottom:0.35rem;">Fill in the Missing Science Word</h2>' +
+          highlightVocab('<p style="color:var(--text-muted); margin-top:0;">Tap the right word—resistant, high-yield, epidemic, or sufficient—to complete each sentence.</p>') +
+          (correctCount === 4
+            ? '<div class="status-banner status-match">🏆 Awesome job! You mastered all 4 key vocabulary words!</div>'
+            : '') +
+          itemsHtml +
+          '<div class="action-bar">' +
+          '<button type="button" class="btn btn-secondary" data-nav="c5">← Back to Challenge 5</button>' +
+          '<button type="button" class="btn btn-primary" data-nav="summary">View My Summary Report →</button>' +
+          '</div>' +
+          '</section>';
+      }
+
+      function renderSummary() {
+        const alignIds = ['c1', 'c2', 'c3', 'c5'];
+        let alignCount = 0;
+        alignIds.forEach(function (id) {
+          const ch = CHALLENGES.find(function (c) { return c.id === id; });
+          if (state.predictions[id].choice === ch.correctId) alignCount++;
+        });
+        const vocabCount = Object.values(state.quizAnswers).filter(function (a) { return a.correct; }).length;
+        const debateDone = state.predictions.c4.revealed;
+
+        const rowsHtml = CHALLENGES.map(function (ch) {
+          const p = state.predictions[ch.id];
+          const opt = ch.options.find(function (o) { return o.id === p.choice; });
+          const yourText = opt
+            ? '<strong>' + opt.id + ')</strong> ' + highlightVocab(escapeHtml(opt.text))
+            : '<em style="color:var(--text-muted);">No prediction yet</em>';
+          const customNote = p.note.trim()
+            ? '<div class="student-quote" style="margin-top:0.4rem;">"' + escapeHtml(p.note.trim()) + '"</div>'
+            : '';
+
+          return '<tr>' +
+            '<td><strong>' + ch.num + '. ' + escapeHtml(ch.title) + '</strong><br><span style="font-size:0.8rem;color:var(--text-muted);">' + ch.yearLabel + '</span></td>' +
+            '<td>' + yourText + customNote + '</td>' +
+            '<td>' + highlightVocab(ch.borlaugSummary) + '</td>' +
+            '</tr>';
+        }).join('');
+
+        const lowerTicket = state.exitTicket.toLowerCase();
+        const detectBadges = ['resistant', 'high-yield', 'epidemic', 'sufficient'].map(function (w) {
+          const used = lowerTicket.includes(w);
+          return '<span class="detect-badge ' + (used ? 'used' : '') + '">' + (used ? '✓ ' : '') + w + '</span>';
+        }).join('');
+
+        return '<section class="view-panel card">' +
+          '<div class="challenge-meta">' +
+          '<span class="tag tag-green">Final Summary Report</span>' +
+          (state.studentName.trim() ? '<span class="tag tag-amber">Student: ' + escapeHtml(state.studentName.trim()) + '</span>' : '') +
+          '</div>' +
+          '<h2 style="font-size:1.8rem; margin-bottom:0.25rem;">My Predictions vs. Norman Borlaug</h2>' +
+          '<p style="color:var(--text-muted); margin-top:0;">Great work exploring how scientists solve real-world hunger problems and weigh tough trade-offs.</p>' +
+
+          '<div class="score-grid">' +
+          '<div class="score-card"><div class="score-value">' + alignCount + ' / 4</div><div class="score-label">Borlaug Strategy Alignment</div></div>' +
+          '<div class="score-card"><div class="score-value">' + vocabCount + ' / 4</div><div class="score-label">Vocabulary Mastery</div></div>' +
+          '<div class="score-card"><div class="score-value">' + (debateDone ? '🏅 Earned' : 'Pending') + '</div><div class="score-label">Critical Thinker Badge</div></div>' +
+          '</div>' +
+
+          '<div class="summary-table-wrap">' +
+          '<table class="summary-table">' +
+          '<thead><tr><th>Challenge</th><th>Your Prediction</th><th>Borlaug / Real-World Approach</th></tr></thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+          '</table>' +
+          '</div>' +
+
+          '<div style="margin-top:1.4rem; background:#FBF8F1; border:1px solid var(--border); border-radius:var(--radius-md); padding:1.1rem;">' +
+          '<label class="prediction-note-label" for="exitTicketInput">' +
+          highlightVocab('Final Exit Ticket: In your own words, use at least two of the words (resistant, high-yield, epidemic, sufficient) to explain whether you think Borlaug\'s Green Revolution was mostly helpful, harmful, or both.') +
+          '</label>' +
+          '<textarea id="exitTicketInput" class="textarea" placeholder="Write your reflection here...">' + escapeHtml(state.exitTicket) + '</textarea>' +
+          '<div class="word-detector-row" id="wordDetectorRow">' + detectBadges + '</div>' +
+          '</div>' +
+
+          '<div class="action-bar no-print">' +
+          '<button type="button" class="btn btn-secondary" id="resetBtn">Play Again / Reset</button>' +
+          '<div style="display:flex; gap:0.6rem; flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-amber" id="copySummaryBtn">Copy My Summary</button>' +
+         '<button type="button" class="btn btn-primary" id="downloadPngBtn">Download Report (PNG)</button>' +
+          '</div>' +
+          '</div>' +
+          '</section>';
+      }
+
+      /* =================================================================
+         7. MAIN RENDER & EVENT DELEGATION
+         ================================================================= */
+      function render() {
+        updateBadge();
+        renderStepper();
+        renderVocabStrip();
+
+        if (state.currentStep === 'welcome') {
+          appRoot.innerHTML = renderWelcome();
+        } else if (state.currentStep === 'quiz') {
+          appRoot.innerHTML = renderQuiz();
+        } else if (state.currentStep === 'summary') {
+          appRoot.innerHTML = renderSummary();
+        } else {
+          const ch = CHALLENGES.find(function (c) { return c.id === state.currentStep; });
+          appRoot.innerHTML = renderChallenge(ch);
+        }
+      }
+
+      function buildPlainTextReport() {
+        const name = state.studentName.trim() || 'Student';
+        let lines = [];
+        lines.push('Can You Feed the World? — Predictions vs. Norman Borlaug');
+        lines.push('Student: ' + name);
+        lines.push('----------------------------------------');
+        CHALLENGES.forEach(function (ch) {
+          const p = state.predictions[ch.id];
+          const opt = ch.options.find(function (o) { return o.id === p.choice; });
+          lines.push(ch.num + '. ' + ch.title + ' (' + ch.yearLabel + ')');
+          lines.push('   Your prediction: ' + (opt ? opt.id + ') ' + opt.text : 'Not answered'));
+          if (p.note.trim()) lines.push('   Your note: ' + p.note.trim());
+          lines.push('   Borlaug / Real-world: ' + ch.borlaugSummary);
+        });
+        const vocabCount = Object.values(state.quizAnswers).filter(function (a) { return a.correct; }).length;
+        lines.push('----------------------------------------');
+        lines.push('Vocabulary Check: ' + vocabCount + '/4 (resistant, high-yield, epidemic, sufficient)');
+        if (state.exitTicket.trim()) {
+          lines.push('Final Exit Ticket: ' + state.exitTicket.trim());
+        }
+        return lines.join('\n');
+      }
+
+      function downloadSummaryPNG() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 960;
+  canvas.height = 760;
+  const ctx = canvas.getContext('2d');
+
+  // Background & card
+  ctx.fillStyle = '#FAF6EE';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(28, 28, 904, 704);
+  ctx.strokeStyle = '#E5DCCB';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(28, 28, 904, 704);
+
+  // Header bar
+  ctx.fillStyle = '#1F5C3A';
+  ctx.fillRect(28, 28, 904, 86);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 28px Georgia, serif';
+  ctx.fillText('Can You Feed the World? — Field Report', 54, 72);
+  ctx.font = '16px Arial, sans-serif';
+  ctx.fillStyle = '#FDECC8';
+  const student = state.studentName.trim() || 'Student Explorer';
+  ctx.fillText('Scientist: ' + student, 54, 98);
+
+  // Scores
+  const alignIds = ['c1', 'c2', 'c3', 'c5'];
+  let alignCount = 0;
+  alignIds.forEach(function (id) {
+    const ch = CHALLENGES.find(function (c) { return c.id === id; });
+    if (state.predictions[id].choice === ch.correctId) alignCount++;
+  });
+  const vocabCount = Object.values(state.quizAnswers).filter(function (a) { return a.correct; }).length;
+  const debateDone = state.predictions.c4.revealed ? 'Earned' : 'Pending';
+
+  ctx.fillStyle = '#243028';
+  ctx.font = 'bold 18px Arial, sans-serif';
+  ctx.fillText(
+    'Strategy Alignment: ' + alignCount + '/4    |    Vocab Check: ' + vocabCount + '/4    |    Critical Thinker Badge: ' + debateDone,
+    54,
+    152
+  );
+
+  // Predictions list
+  ctx.strokeStyle = '#E5DCCB';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(54, 170);
+  ctx.lineTo(906, 170);
+  ctx.stroke();
+
+  let y = 202;
+  CHALLENGES.forEach(function (ch) {
+    const p = state.predictions[ch.id];
+    const opt = ch.options.find(function (o) { return o.id === p.choice; });
+    ctx.fillStyle = '#154128';
+    ctx.font = 'bold 16px Arial, sans-serif';
+    ctx.fillText(ch.num + '. ' + ch.title + ' (' + ch.yearLabel + ')', 54, y);
+    y += 22;
+
+    ctx.fillStyle = '#526158';
+    ctx.font = '14px Arial, sans-serif';
+    const ansText = opt ? 'Prediction: ' + opt.id + ') ' + opt.text : 'Prediction: Not answered yet';
+    const shortText = ansText.length > 105 ? ansText.slice(0, 102) + '...' : ansText;
+    ctx.fillText(shortText, 68, y);
+    y += 32;
+  });
+
+  // Exit Ticket box
+  y += 10;
+  ctx.fillStyle = '#FBF8F1';
+  ctx.fillRect(54, y, 852, 200);
+  ctx.strokeStyle = '#D0C3AA';
+  ctx.strokeRect(54, y, 852, 200);
+
+  ctx.fillStyle = '#154128';
+  ctx.font = 'bold 16px Arial, sans-serif';
+  ctx.fillText('Final Exit Ticket Reflection:', 72, y + 30);
+
+  ctx.fillStyle = '#243028';
+  ctx.font = '15px Arial, sans-serif';
+  const ticket = state.exitTicket.trim() || '(No reflection written yet)';
+  const words = ticket.split(' ');
+  let line = '';
+  let lineY = y + 60;
+  words.forEach(function (w) {
+    const test = line + w + ' ';
+    if (ctx.measureText(test).width > 810 && line !== '') {
+      ctx.fillText(line, 72, lineY);
+      line = w + ' ';
+      lineY += 22;
+    } else {
+      line = test;
+    }
+  });
+  ctx.fillText(line, 72, lineY);
+
+  // Trigger PNG download
+  const link = document.createElement('a');
+  link.download = 'can-you-feed-the-world-report.png';
+  link.href = canvas.toDataURL('image/png');
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  showToast('Report saved as PNG!');
+}
+      
+      // Global click delegation
+      document.addEventListener('click', function (e) {
+        const vocabTarget = e.target.closest('[data-vocab]');
+        if (vocabTarget) {
+          openVocabModal(vocabTarget.getAttribute('data-vocab'));
+          return;
+        }
+
+        const stepTarget = e.target.closest('[data-step]');
+        if (stepTarget) {
+          goToStep(stepTarget.getAttribute('data-step'));
+          return;
+        }
+
+        const navTarget = e.target.closest('[data-nav]');
+        if (navTarget) {
+          goToStep(navTarget.getAttribute('data-nav'));
+          return;
+        }
+
+        if (e.target.closest('#homeLogoBtn')) {
+          goToStep('welcome');
+          return;
+        }
+
+        if (e.target.closest('#closeModalBtn') || e.target.closest('#gotItModalBtn') || e.target === vocabModal) {
+          closeVocabModal();
+          return;
+        }
+
+        if (e.target.closest('#startMissionBtn')) {
+          const input = document.getElementById('studentNameInput');
+          if (input) state.studentName = input.value;
+          goToStep('c1');
+          return;
+        }
+
+        // Challenge option selection
+        const optTarget = e.target.closest('[data-option]');
+        if (optTarget && state.currentStep.startsWith('c')) {
+          const p = state.predictions[state.currentStep];
+          if (p.revealed) return;
+          p.choice = optTarget.getAttribute('data-option');
+          render();
+          return;
+        }
+
+        if (e.target.closest('#lockCompareBtn')) {
+          const p = state.predictions[state.currentStep];
+          if (!p.choice) return;
+          p.revealed = true;
+          render();
+          return;
+        }
+
+        if (e.target.closest('#changePredBtn')) {
+          state.predictions[state.currentStep].revealed = false;
+          render();
+          return;
+        }
+
+        // Wheat storm simulation toggle
+     if (e.target.closest('#weatherCalmBtn')) {
+      state.stormOn = false;
+      render();
+      return;
+    }
+    if (e.target.closest('#weatherStormBtn')) {
+      state.stormOn = true;
+      render();
+      return;
+  }
+
+        // Grain growth explorer toggle
+        const grainBtn = e.target.closest('[data-grain-year]');
+        if (grainBtn) {
+          state.grainYear = grainBtn.getAttribute('data-grain-year');
+          render();
+          return;
+        }
+
+        // Quiz answer click
+        const quizBtn = e.target.closest('[data-quiz-id]');
+        if (quizBtn) {
+          const qId = quizBtn.getAttribute('data-quiz-id');
+          const word = quizBtn.getAttribute('data-word');
+          const q = QUIZ_QUESTIONS.find(function (item) { return item.id === qId; });
+          const isCorrect = word === q.answer;
+          state.quizAnswers[qId] = { picked: word, correct: isCorrect };
+          render();
+          return;
+        }
+
+        // Copy summary using document.execCommand('copy') fallback
+        if (e.target.closest('#copySummaryBtn')) {
+          const text = buildPlainTextReport();
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          document.body.appendChild(temp);
+          temp.select();
+          try {
+            document.execCommand('copy');
+            showToast('Summary copied to clipboard!');
+          } catch (err) {
+            showToast('Select text manually to copy.');
+          }
+          document.body.removeChild(temp);
+          return;
+        }
+
+       if (e.target.closest('#downloadPngBtn')) {
+        downloadSummaryPNG();
+        return;
+        }
+
+        if (e.target.closest('#resetBtn')) {
+          state.predictions = {
+            c1: { choice: null, note: '', revealed: false },
+            c2: { choice: null, note: '', revealed: false },
+            c3: { choice: null, note: '', revealed: false },
+            c4: { choice: null, note: '', revealed: false },
+            c5: { choice: null, note: '', revealed: false }
+          };
+          state.quizAnswers = {
+            q1: { picked: null, correct: false },
+            q2: { picked: null, correct: false },
+            q3: { picked: null, correct: false },
+            q4: { picked: null, correct: false }
+          };
+          state.exitTicket = '';
+          state.stormOn = false;
+          state.grainYear = '1960';
+          goToStep('welcome');
+          showToast('Mission reset! Ready to play again.');
+        }
+      });
+
+      // Live input handlers
+      document.addEventListener('input', function (e) {
+        if (e.target.id === 'studentNameInput') {
+          state.studentName = e.target.value;
+          updateBadge();
+        } else if (e.target.id === 'predictionNote' && state.currentStep.startsWith('c')) {
+          state.predictions[state.currentStep].note = e.target.value;
+        } else if (e.target.id === 'exitTicketInput') {
+          state.exitTicket = e.target.value;
+          const lower = e.target.value.toLowerCase();
+          const detector = document.getElementById('wordDetectorRow');
+          if (detector) {
+            detector.innerHTML = ['resistant', 'high-yield', 'epidemic', 'sufficient'].map(function (w) {
+              const used = lower.includes(w);
+              return '<span class="detect-badge ' + (used ? 'used' : '') + '">' + (used ? '✓ ' : '') + w + '</span>';
+            }).join('');
+          }
+        }
+      });
+
+      // Keyboard accessibility for vocab pills and modal Escape
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && vocabModal.classList.contains('open')) {
+          closeVocabModal();
+        }
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.vocab-word[data-vocab]')) {
+          e.preventDefault();
+          openVocabModal(e.target.getAttribute('data-vocab'));
+        }
+      });
+
+      // Initial render
+      render();
+    })();
+  </script>
+</body>
+</html>
