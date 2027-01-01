@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Why Organic? Ever Heard of it?</title>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            husky: {
+              dark: '#1B3133',   // Header & hover state
+              DEFAULT: '#2D6F5F', // Primary buttons & accents
+              light: '#E8F6F0',  // Soft background tint
+            },
+            organic: {
+              dark: '#047857',   // Emerald Farmland Green (text & borders)
+              DEFAULT: '#10B981', // Emerald Farmland Green (main vibrant)
+              light: '#ECFDF5',  // Emerald Farmland Green (soft card tint)
+            },
+            hunger: {
+              dark: '#9A3412',   // Burnt Amber Red (text & borders)
+              DEFAULT: '#C2410C', // Burnt Amber Red (main vibrant)
+              light: '#FFF7ED',  // Burnt Amber Red (soft card tint)
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+      color: #1e293b;
+      min-height: 100vh;
+    }
+
+    /* Smooth step transitions */
+    .step-panel {
+      display: none;
+      animation: fadeSlideIn 0.35s ease-out forwards;
+    }
+    .step-panel.active {
+      display: block;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Flip card styles for Step 2 */
+    .flip-card {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front, .flip-card-back {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1rem;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+      position: absolute;
+      inset: 0;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-6 md:p-8 flex flex-col items-center">
+
+  <!-- Main App Container (Canvas iframe & projector friendly, max-w ~1000px) -->
+  <div class="w-full max-w-[1000px] bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden flex flex-col">
+
+    <!-- 1. Header & Progress Bar -->
+    <header class="bg-husky-dark text-white px-5 py-4 sm:px-8 sm:py-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-teal-200">6th Grade Human Geography</p>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Why Organic? Ever Heard of it?</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="stepIndicator" class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 text-sm font-semibold text-white">
+            Step 1 of 7
+          </span>
+        </div>
+      </div>
+      <!-- Progress Bar -->
+      <div class="w-full h-2.5 bg-white/20 rounded-full mt-4 overflow-hidden">
+        <div id="progressBar" class="h-full bg-organic rounded-full transition-all duration-500 ease-out" style="width: 14.28%;"></div>
+      </div>
+    </header>
+
+    <!-- Main Step Content Area -->
+    <main class="p-5 sm:p-8 flex-grow">
+
+      <!-- =========================================================
+           STEP 1: TITLE & HOOK
+      ========================================================== -->
+      <section id="step-1" class="step-panel active">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-7 space-y-5">
+            <span class="inline-block px-3 py-1 rounded-full bg-organic-light text-organic-dark text-xs font-bold uppercase tracking-wider">
+              Welcome &amp; Hook
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
+              Organic food costs more and avoids artificial chemicals...
+            </h2>
+            <p class="text-lg sm:text-xl text-slate-700 leading-relaxed">
+              So why do some farmers go organic <strong class="text-organic-dark">by choice</strong>, while others do it <strong class="text-hunger-dark">by necessity</strong>?
+            </p>
+            <div class="bg-husky-light border-l-4 border-husky p-4 rounded-r-xl text-slate-800 text-sm sm:text-base">
+              <strong>Today's Goal:</strong> Explore how organic farming works—and see why small farmers around the world struggle to grow enough food.
+            </div>
+            <button onclick="goToStep(2)" class="mt-2 inline-flex items-center gap-2 bg-husky hover:bg-husky-dark text-white font-bold px-7 py-3.5 rounded-xl shadow-md transition active:scale-95 text-base sm:text-lg">
+              Start Exploring <span>→</span>
+            </button>
+          </div>
+
+          <!-- Custom Organic Farm Illustration -->
+          <div class="md:col-span-5 flex justify-center">
+            <img
+              src="organic-farm.JPEG"
+              alt="Organic farm scene with USDA Organic seal, sugarcane, banana tree, carrot, and tomatoes"
+              class="w-full max-w-[360px] rounded-2xl shadow-sm border-2 border-organic bg-white"
+            />
+          </div>
+        </div>
+
+        <!-- Quick Show of Hands Poll -->
+        <div class="mt-8 bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+              👋 Quick Show of Hands: Have you ever noticed the “Organic” label at the grocery store?
+            </h3>
+            <button onclick="resetOrganicPoll()" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">
+              Reset Votes
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- YES Card (Emerald Farmland Green) -->
+            <div class="rounded-xl border-2 border-organic bg-organic-light p-4 flex flex-col justify-between gap-3">
+              <div class="font-bold text-slate-900 text-sm">YES — I’ve seen it!</div>
+              <div class="flex items-center justify-between">
+                <span id="poll-yes-count" class="text-3xl font-extrabold text-organic-dark">0</span>
+                <span id="poll-yes-pct" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-slate-700 border border-slate-200">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="poll-yes-bar" class="h-full bg-organic transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="voteOrganicPoll('yes', -1)" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">−1</button>
+                <button onclick="voteOrganicPoll('yes', 1)" class="flex-1 py-2 rounded-lg bg-organic-dark hover:opacity-90 text-white font-bold text-sm transition active:scale-95">+1 Vote</button>
+              </div>
+            </div>
+
+            <!-- NOT SURE Card (Deep Slate) -->
+            <div class="rounded-xl border-2 border-slate-300 bg-slate-50 p-4 flex flex-col justify-between gap-3">
+              <div class="font-bold text-slate-900 text-sm">NOT SURE — Maybe?</div>
+              <div class="flex items-center justify-between">
+                <span id="poll-maybe-count" class="text-3xl font-extrabold text-husky-dark">0</span>
+                <span id="poll-maybe-pct" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-slate-700 border border-slate-200">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="poll-maybe-bar" class="h-full bg-husky-dark transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="voteOrganicPoll('maybe', -1)" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">−1</button>
+                <button onclick="voteOrganicPoll('maybe', 1)" class="flex-1 py-2 rounded-lg bg-husky-dark hover:opacity-90 text-white font-bold text-sm transition active:scale-95">+1 Vote</button>
+              </div>
+            </div>
+
+            <!-- NO Card (Burnt Amber Red) -->
+            <div class="rounded-xl border-2 border-hunger bg-hunger-light p-4 flex flex-col justify-between gap-3">
+              <div class="font-bold text-slate-900 text-sm">NO — Never noticed it</div>
+              <div class="flex items-center justify-between">
+                <span id="poll-no-count" class="text-3xl font-extrabold text-hunger-dark">0</span>
+                <span id="poll-no-pct" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-slate-700 border border-slate-200">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="poll-no-bar" class="h-full bg-hunger transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="voteOrganicPoll('no', -1)" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">−1</button>
+                <button onclick="voteOrganicPoll('no', 1)" class="flex-1 py-2 rounded-lg bg-hunger-dark hover:opacity-90 text-white font-bold text-sm transition active:scale-95">+1 Vote</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 text-right text-xs font-bold text-slate-600">
+            Total Votes: <span id="poll-total-votes">0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           STEP 2: WHAT IS ORGANIC FOOD? & RESTRICTED INPUTS
+      ========================================================== -->
+      <section id="step-2" class="step-panel">
+        <div class="mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-organic-light text-organic-dark text-xs font-bold uppercase tracking-wider mb-2">
+            Step 2 • Core Concepts
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">What Is Organic Food? &amp; Restricted Inputs</h2>
+          <p class="text-slate-600 mt-1">Click each card below to flip it and compare how the two farming styles work.</p>
+        </div>
+
+        <!-- Interactive Flip Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <!-- Organic Card -->
+          <div class="flip-card h-[250px]" onclick="this.classList.toggle('flipped')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front bg-organic-light border-2 border-organic p-6 flex flex-col justify-between h-full shadow-sm">
+                <div>
+                  <span class="inline-block px-2.5 py-1 rounded-md bg-organic-dark text-white text-xs font-bold uppercase">Organic Farming</span>
+                  <h3 class="text-2xl font-extrabold text-organic-dark mt-3">Works With Nature</h3>
+                  <p class="text-slate-700 mt-2">Uses few or no artificial chemicals to grow crops and raise livestock.</p>
+                </div>
+                <p class="text-sm font-bold text-organic-dark">Tap to flip for details ↻</p>
+              </div>
+              <div class="flip-card-back bg-organic-dark text-white p-6 flex flex-col justify-center shadow-md">
+                <h4 class="text-lg font-bold mb-3">What Organic Farmers DO:</h4>
+                <ul class="space-y-2 text-sm sm:text-base">
+                  <li>✅ Apply <strong>compost</strong> (decayed plant &amp; animal matter)</li>
+                  <li>✅ Use <strong>natural predators</strong> (like ladybugs) instead of pesticides</li>
+                  <li>✅ Feed livestock organic feed—<strong>no hormones, antibiotics, or GMOs</strong></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conventional Card -->
+          <div class="flip-card h-[250px]" onclick="this.classList.toggle('flipped')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-card-front bg-slate-100 border-2 border-slate-300 p-6 flex flex-col justify-between h-full shadow-sm">
+                <div>
+                  <span class="inline-block px-2.5 py-1 rounded-md bg-slate-600 text-white text-xs font-bold uppercase">Conventional Farming</span>
+                  <h3 class="text-2xl font-extrabold text-slate-800 mt-3">Uses Synthetic Inputs</h3>
+                  <p class="text-slate-700 mt-2">Relies on modern man-made tools and chemicals to boost crop harvests.</p>
+                </div>
+                <p class="text-sm font-bold text-slate-600">Tap to flip for details ↻</p>
+              </div>
+              <div class="flip-card-back bg-slate-800 text-white p-6 flex flex-col justify-center shadow-md">
+                <h4 class="text-lg font-bold mb-3">What Conventional Farms MAY Use:</h4>
+                <ul class="space-y-2 text-sm sm:text-base">
+                  <li>• <strong>Synthetic fertilizers</strong> and chemical pesticides</li>
+                  <li>• <strong>Hormones &amp; antibiotics</strong> for livestock</li>
+                  <li>• <strong>GMOs</strong> (lab-changed seeds) to resist bugs &amp; weeds</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Check Class Vote -->
+        <div class="bg-husky-light border border-teal-200 rounded-xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="font-bold text-husky-dark text-lg">
+              🗳️ Class Vote: Which of these is <span class="underline">NOT</span> allowed in certified organic farming?
+            </h3>
+            <div class="flex gap-2">
+              <button onclick="revealQuickCheckAnswer()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-husky hover:bg-husky-dark text-white transition">
+                Reveal Answer
+              </button>
+              <button onclick="resetQuickCheckVote()" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition">
+                Reset Votes
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="step2QuizVote">
+            <!-- Option A -->
+            <div id="qc-card-a" class="p-4 rounded-xl bg-white border-2 border-slate-200 flex flex-col gap-2 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800 text-sm">A) Compost (decayed plants)</span>
+                <span id="qc-a-pct" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="qc-a-bar" class="h-full bg-husky transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div class="flex items-center justify-between mt-1">
+                <span id="qc-a-count" class="text-2xl font-extrabold text-slate-900">0</span>
+                <div class="flex gap-1.5">
+                  <button onclick="voteQuickCheck('a', -1)" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs transition">−1</button>
+                  <button onclick="voteQuickCheck('a', 1)" class="px-4 py-1.5 rounded-lg bg-husky hover:bg-husky-dark text-white font-bold text-xs transition active:scale-95">+1 Vote</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Option B -->
+            <div id="qc-card-b" class="p-4 rounded-xl bg-white border-2 border-slate-200 flex flex-col gap-2 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800 text-sm">B) Natural predators for pests</span>
+                <span id="qc-b-pct" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="qc-b-bar" class="h-full bg-husky transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div class="flex items-center justify-between mt-1">
+                <span id="qc-b-count" class="text-2xl font-extrabold text-slate-900">0</span>
+                <div class="flex gap-1.5">
+                  <button onclick="voteQuickCheck('b', -1)" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs transition">−1</button>
+                  <button onclick="voteQuickCheck('b', 1)" class="px-4 py-1.5 rounded-lg bg-husky hover:bg-husky-dark text-white font-bold text-xs transition active:scale-95">+1 Vote</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Option C (Correct Answer) -->
+            <div id="qc-card-c" class="p-4 rounded-xl bg-white border-2 border-slate-200 flex flex-col gap-2 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800 text-sm">C) Synthetic fertilizers &amp; GMOs</span>
+                <span id="qc-c-pct" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="qc-c-bar" class="h-full bg-husky transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div class="flex items-center justify-between mt-1">
+                <span id="qc-c-count" class="text-2xl font-extrabold text-slate-900">0</span>
+                <div class="flex gap-1.5">
+                  <button onclick="voteQuickCheck('c', -1)" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs transition">−1</button>
+                  <button onclick="voteQuickCheck('c', 1)" class="px-4 py-1.5 rounded-lg bg-husky hover:bg-husky-dark text-white font-bold text-xs transition active:scale-95">+1 Vote</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Option D -->
+            <div id="qc-card-d" class="p-4 rounded-xl bg-white border-2 border-slate-200 flex flex-col gap-2 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800 text-sm">D) Organic livestock feed</span>
+                <span id="qc-d-pct" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="qc-d-bar" class="h-full bg-husky transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div class="flex items-center justify-between mt-1">
+                <span id="qc-d-count" class="text-2xl font-extrabold text-slate-900">0</span>
+                <div class="flex gap-1.5">
+                  <button onclick="voteQuickCheck('d', -1)" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs transition">−1</button>
+                  <button onclick="voteQuickCheck('d', 1)" class="px-4 py-1.5 rounded-lg bg-husky hover:bg-husky-dark text-white font-bold text-xs transition active:scale-95">+1 Vote</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <p id="step2Feedback" class="text-sm font-semibold text-organic-dark hidden"></p>
+            <span class="text-xs font-bold text-slate-600 ml-auto">Total Votes: <span id="qc-total-votes">0</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           STEP 3: AT THE GROCERY STORE
+      ========================================================== -->
+      <section id="step-3" class="step-panel">
+        <div class="mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-husky-light text-husky-dark text-xs font-bold uppercase tracking-wider mb-2">
+            Step 3 •  At the Grocery Store
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Take a look in the produce section:</h2>
+          <p class="text-slate-600 mt-1">Check out those prices!</p>
+        </div>
+
+<!-- Side-by-Side Produce Price Comparison SVG -->
+<div class="w-full flex justify-center my-4">
+  <svg viewBox="0 0 640 360" class="w-full max-w-[640px] h-auto" role="img" aria-label="Side-by-side price comparison of General Produce and Organic Produce">
+    <!-- Left Card: General Produce -->
+    <rect x="12" y="12" width="296" height="336" rx="20" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3" />
+    <text x="160" y="54" text-anchor="middle" font-family="Inter, sans-serif" font-size="24" font-weight="800" fill="#1E293B">General</text>
+    <text x="160" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="24" font-weight="800" fill="#1E293B">Produce</text>
+    <line x1="48" y1="98" x2="272" y2="98" stroke="#E2E8F0" stroke-width="2" />
+
+    <!-- General: Apple (top left) -->
+    <g transform="translate(86, 148)">
+      <path d="M0,-12 C-8,-18 -22,-12 -22,6 C-22,22 -10,30 -2,26 C0,25 0,25 2,26 C10,30 22,22 22,6 C22,-12 8,-18 0,-12 Z" fill="#EF4444" />
+      <path d="M0,-12 Q2,-22 6,-26" fill="none" stroke="#78350F" stroke-width="3" stroke-linecap="round" />
+      <path d="M2,-18 Q14,-24 16,-12 Q6,-10 2,-18 Z" fill="#22C55E" />
+    </g>
+	   <text x="86" y="198" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#1E293B">$-.--</text>
+
+
+    <!-- General: Green Onions / Herbs (top right) -->
+    <g transform="translate(226, 148)">
+      <line x1="-18" y1="16" x2="10" y2="-22" stroke="#16A34A" stroke-width="5" stroke-linecap="round" />
+      <line x1="-8" y1="18" x2="18" y2="-16" stroke="#22C55E" stroke-width="5" stroke-linecap="round" />
+      <line x1="2" y1="18" x2="24" y2="-6" stroke="#4ADE80" stroke-width="5" stroke-linecap="round" />
+      <rect x="-24" y="8" width="12" height="10" rx="3" transform="rotate(-35 -18 13)" fill="#ECFDF5" stroke="#CBD5E1" stroke-width="1" />
+    </g>
+    <text x="226" y="198" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#1E293B">$1.00</text>
+
+    <!-- General: Tomato (bottom left) -->
+    <g transform="translate(86, 260)">
+      <ellipse cx="0" cy="4" rx="24" ry="20" fill="#DC2626" />
+      <path d="M-8,-14 L0,-8 L8,-14 L4,-4 L12,0 L2,2 L0,10 L-2,2 L-12,0 L-4,-4 Z" fill="#15803D" transform="translate(0, -11) scale(0.75)" />
+      <line x1="0" y1="-15" x2="0" y2="-24" stroke="#15803D" stroke-width="3" stroke-linecap="round" />
+    </g>
+    <text x="86" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#1E293B">$2.75</text>
+
+    <!-- General: Carrots (bottom right) -->
+    <g transform="translate(226, 258)">
+      <!-- Left carrot -->
+      <path d="M-24,-14 L-6,-14 L-15,28 Z" fill="#F97316" stroke="#EA580C" stroke-width="1.5" stroke-linejoin="round" />
+      <path d="M-15,-14 L-20,-26 M-15,-14 L-15,-28 M-15,-14 L-10,-26" stroke="#22C55E" stroke-width="3" stroke-linecap="round" />
+      <!-- Right carrot -->
+      <path d="M6,-14 L24,-14 L15,28 Z" fill="#F97316" stroke="#EA580C" stroke-width="1.5" stroke-linejoin="round" />
+      <path d="M15,-14 L10,-26 M15,-14 L15,-28 M15,-14 L20,-26" stroke="#22C55E" stroke-width="3" stroke-linecap="round" />
+    </g>
+    <text x="226" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#1E293B">$1.50</text>
+
+
+    <!-- Right Card: Organic Produce -->
+    <rect x="332" y="12" width="296" height="336" rx="20" fill="#ECFDF5" stroke="#10B981" stroke-width="3" />
+    <text x="480" y="54" text-anchor="middle" font-family="Inter, sans-serif" font-size="24" font-weight="800" fill="#047857">Organic</text>
+    <text x="480" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="24" font-weight="800" fill="#047857">Produce</text>
+    <line x1="368" y1="98" x2="592" y2="98" stroke="#A7F3D0" stroke-width="2" />
+
+    <!-- Organic: Apple (top left) -->
+    <g transform="translate(406, 148)">
+      <path d="M0,-12 C-8,-18 -22,-12 -22,6 C-22,22 -10,30 -2,26 C0,25 0,25 2,26 C10,30 22,22 22,6 C22,-12 8,-18 0,-12 Z" fill="#EF4444" />
+      <path d="M0,-12 Q2,-22 6,-26" fill="none" stroke="#78350F" stroke-width="3" stroke-linecap="round" />
+      <path d="M2,-18 Q14,-24 16,-12 Q6,-10 2,-18 Z" fill="#22C55E" />
+    </g>
+	   <text x="406" y="198" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#1E293B">$-.--</text>
+
+
+    <!-- Organic: Green Onions / Herbs (top right) -->
+    <g transform="translate(546, 148)">
+      <line x1="-18" y1="16" x2="10" y2="-22" stroke="#16A34A" stroke-width="5" stroke-linecap="round" />
+      <line x1="-8" y1="18" x2="18" y2="-16" stroke="#22C55E" stroke-width="5" stroke-linecap="round" />
+      <line x1="2" y1="18" x2="24" y2="-6" stroke="#4ADE80" stroke-width="5" stroke-linecap="round" />
+      <rect x="-24" y="8" width="12" height="10" rx="3" transform="rotate(-35 -18 13)" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1" />
+    </g>
+    <text x="546" y="198" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#047857">$2.15</text>
+
+    <!-- Organic: Tomato (bottom left) -->
+    <g transform="translate(406, 260)">
+      <ellipse cx="0" cy="4" rx="24" ry="20" fill="#DC2626" />
+      <path d="M-8,-14 L0,-8 L8,-14 L4,-4 L12,0 L2,2 L0,10 L-2,2 L-12,0 L-4,-4 Z" fill="#15803D" transform="translate(0, -11) scale(0.75)" />
+      <line x1="0" y1="-15" x2="0" y2="-24" stroke="#15803D" stroke-width="3" stroke-linecap="round" />
+    </g>
+    <text x="406" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#047857">$3.89</text>
+
+    <!-- Organic: Carrots (bottom right) -->
+    <g transform="translate(546, 258)">
+      <!-- Left carrot -->
+      <path d="M-24,-14 L-6,-14 L-15,28 Z" fill="#F97316" stroke="#EA580C" stroke-width="1.5" stroke-linejoin="round" />
+      <path d="M-15,-14 L-20,-26 M-15,-14 L-15,-28 M-15,-14 L-10,-26" stroke="#22C55E" stroke-width="3" stroke-linecap="round" />
+      <!-- Right carrot -->
+      <path d="M6,-14 L24,-14 L15,28 Z" fill="#F97316" stroke="#EA580C" stroke-width="1.5" stroke-linejoin="round" />
+      <path d="M15,-14 L10,-26 M15,-14 L15,-28 M15,-14 L20,-26" stroke="#22C55E" stroke-width="3" stroke-linecap="round" />
+    </g>
+    <text x="546" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#047857">$2.80</text>
+  </svg>
+</div>
+        
+        <!-------- Interactive Activity -------->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6">
+          <h3 class="font-bold text-slate-900 text-lg mb-1">Mini-Activity: What do you notice?</h3>
+          <p class="text-sm text-slate-600 mb-4">Select the best possible answer. <strong>Check Matches</strong>.</p>
+          <div class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-3.5 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-800">1. Types of produce</span>
+              <select id="match1" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-husky">
+                <option value="">-- Which is true: --</option>
+                <option value="bug">Bug spray &amp; weed killers</option>
+                <option value="two">Grocery stores clearly mark general produce vs. organic.</option>
+                <option value="seed">Lab-changed seeds</option>
+              </select>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-3.5 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-800">2. Pesticides</span>
+              <select id="match2" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-husky">
+                <option value="">-- Choose meaning --</option>
+                <option value="bug">Bug spray &amp; weed killers</option>
+                <option value="food">Factory-made plant food</option>
+                <option value="seed">Lab-changed seeds</option>
+              </select>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-3.5 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-800">3. GMOs</span>
+              <select id="match3" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-husky">
+                <option value="">-- Choose meaning --</option>
+       <option 
+value="bug">Bug spray &amp; weed killers</option>
+                <option value="food">Factory-made plant food</option>
+                <option value="seed">Lab-changed seeds</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-4 flex flex-wrap items-center gap-4">
+            <button onclick="checkMatches()" class="bg-husky hover:bg-husky-dark text-white font-bold px-5 py-2.5 rounded-xl transition active:scale-95">
+              Check Matches
+            </button>
+            <span id="matchFeedback" class="text-sm font-semibold"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           STEP 4: USDA CERTIFICATION & ECONOMICS
+      ========================================================== -->
+      <section id="step-4" class="step-panel">
+        <div class="mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-organic-light text-organic-dark text-xs font-bold uppercase tracking-wider mb-2">
+            Step 4 • Economics &amp; Geography
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Organic by Choice vs. Organic by Necessity</h2>
+          <p class="text-slate-600 mt-1">Use the toggle below to compare two very different kinds of organic farms.</p>
+        </div>
+
+        <!-- Interactive Scenario Toggle -->
+        <div class="flex justify-center mb-6">
+          <div class="inline-flex bg-slate-200 p-1.5 rounded-xl">
+            <button id="btnChoice" onclick="showFarmScenario('choice')" class="px-5 py-2.5 rounded-lg text-sm font-bold bg-white text-organic-dark shadow transition">
+              🇺🇸 Certified U.S. Farm (Choice)
+            </button>
+            <button id="btnNecessity" onclick="showFarmScenario('necessity')" class="px-5 py-2.5 rounded-lg text-sm font-bold text-slate-700 transition">
+              🌍 Rural Developing Farm (Necessity)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Left: Wealthier Countries -->
+          <div id="cardChoice" class="rounded-2xl p-6 border-2 border-organic bg-organic-light shadow-md transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full bg-organic-dark text-white text-xs font-bold uppercase">Organic by Choice</span>
+              <span class="text-2xl">🇺🇸</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 mb-3">Wealthier Countries (e.g., U.S.)</h3>
+            <ul class="space-y-3 text-slate-800 text-sm sm:text-base">
+              <li>• Farms must be certified by the <strong>USDA</strong> to use the “organic” label.</li>
+              <li>• Certification is a <strong>lengthy and expensive</strong> process.</li>
+              <li>• High consumer demand lets farmers charge <strong>premium prices</strong>.</li>
+            </ul>
+          </div>
+
+          <!-- Right: Less Developed Countries -->
+          <div id="cardNecessity" class="rounded-2xl p-6 border-2 border-slate-200 bg-slate-50 opacity-70 transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full bg-hunger-dark text-white text-xs font-bold uppercase">Organic by Necessity</span>
+              <span class="text-2xl">🌍</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 mb-3">Less Developed Countries</h3>
+            <ul class="space-y-3 text-slate-800 text-sm sm:text-base">
+              <li>• Farmers often <strong>cannot afford</strong> fertilizers, pesticides, or GMOs.</li>
+              <li>• They use organic methods because they have <strong>no other choice</strong>.</li>
+              <li>• Crops are often needed just to feed their own families.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Step 4 Compare Class Vote -->
+        <div class="mt-6 bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+              🗳️ Quick Vote: Which group of organic farmers faces the bigger challenge?
+            </h3>
+            <button onclick="resetStep4Vote()" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">
+              Reset Votes
+            </button>
+          </div>
+
+          <p class="text-sm text-slate-700 mb-4">
+            Which reason, <strong class="text-organic-dark">Organic by Choice</strong> or <strong class="text-hunger-dark">Organic by Necessity</strong>?
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Choice / U.S. Card (Emerald Farmland Green) -->
+            <div class="rounded-xl border-2 border-organic bg-organic-light p-4 flex flex-col justify-between gap-3">
+              <div class="font-bold text-slate-900 text-sm">
+                Organic By Choice <span class="font-normal text-slate-700">(Getting government certified, paying fees, and following strict rules.)</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span id="s4-choice-count" class="text-3xl font-extrabold text-organic-dark">0</span>
+                <span id="s4-choice-pct" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-slate-700 border border-slate-200">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="s4-choice-bar" class="h-full bg-organic transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="voteStep4('choice', -1)" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">−1</button>
+                <button onclick="voteStep4('choice', 1)" class="flex-1 py-2 rounded-lg bg-organic-dark hover:opacity-90 text-white font-bold text-sm transition active:scale-95">+1 Vote</button>
+              </div>
+            </div>
+
+            <!-- Necessity / Developing Card (Burnt Amber Red) -->
+            <div class="rounded-xl border-2 border-hunger bg-hunger-light p-4 flex flex-col justify-between gap-3">
+              <div class="font-bold text-slate-900 text-sm">
+                Organic By Necessity <span class="font-normal text-slate-700">(Growing enough food without fertilizers, pesticides, or GMOs.)</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span id="s4-necessity-count" class="text-3xl font-extrabold text-hunger-dark">0</span>
+                <span id="s4-necessity-pct" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-slate-700 border border-slate-200">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="s4-necessity-bar" class="h-full bg-hunger transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="voteStep4('necessity', -1)" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">−1</button>
+                <button onclick="voteStep4('necessity', 1)" class="flex-1 py-2 rounded-lg bg-hunger-dark hover:opacity-90 text-white font-bold text-sm transition active:scale-95">+1 Vote</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 text-right text-xs font-bold text-slate-600">
+            Total Votes: <span id="s4-total-votes">0</span>
+          </div>
+        </div>
+      </section>
+
+            <!-- =========================================================
+           STEP 5: PESTICIDES AND PARASITES
+      ========================================================== -->
+      <section id="step-5" class="step-panel">
+        <div class="mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-hunger-light text-hunger-dark text-xs font-bold uppercase tracking-wider mb-2">
+            Step 5 • The Need for Bugs
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Farming and Hunger</h2>
+        </div>
+
+        <!-- Top Image -->
+        <div class="mt-4 mb-8">
+          <img
+            src="org-book-1_1.jpg"
+            alt="Predators and parasites page showing ladybugs and parasitic wasps"
+            class="w-full h-auto rounded-2xl border-4 border-organic-dark shadow-sm"
+          />
+        </div>
+
+        <!-- Ladybugs Heading -->
+        <h2 class="mt-8 mb-4 text-2xl sm:text-3xl font-extrabold text-slate-900">Ladybugs? Yes, ladybugs!</h2>
+
+        <!-- Bottom Image -->
+        <div class="mb-6">
+          <img
+            src="org-book-2.jpg"
+            alt="A ladybug eating an aphid on a plant stem"
+            class="w-full max-w-[585px] h-auto rounded-2xl border-4 border-organic-dark shadow-sm"
+          />
+        </div>
+      </section>
+	
+           <!-- =========================================================
+           STEP 6: RICE EXAMPLE
+      ========================================================== -->
+      <section id="step-6" class="step-panel">
+        <div class="mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-hunger-light text-hunger-dark text-xs font-bold uppercase tracking-wider mb-2">
+            Step 6 • Around the World
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Another important crop</h2>
+          <p class="text-slate-600 mt-1">Click each card to reveal the significance.</p>
+        </div>
+
+        <!-- Clickable Barrier Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+          <button onclick="revealBarrier(this)" class="barrier-btn text-left p-4 rounded-xl bg-slate-50 border-2 border-slate-200 hover:border-hunger transition">
+            <div class="flex items-center justify-between font-bold text-slate-900">
+              <span>🍚 The Importance</span>
+              <span class="text-xs text-hunger-dark font-bold">+ Click</span>
+            </div>
+            <p class="barrier-desc hidden mt-2 text-sm text-slate-700">More than half of the people in the world eats this as the main part of their meals.</p>
+          </button>
+
+          <button onclick="revealBarrier(this)" class="barrier-btn text-left p-4 rounded-xl bg-slate-50 border-2 border-slate-200 hover:border-hunger transition">
+            <div class="flex items-center justify-between font-bold text-slate-900">
+              <span>💧 The Need for Water</span>
+              <span class="text-xs text-hunger-dark font-bold">+ Click</span>
+            </div>
+            <p class="barrier-desc hidden mt-2 text-sm text-slate-700">It grows best in shallow water and grows well in many warm, wet climates.</p>
+          </button>
+
+          <button onclick="revealBarrier(this)" class="barrier-btn text-left p-4 rounded-xl bg-slate-50 border-2 border-slate-200 hover:border-hunger transition">
+            <div class="flex items-center justify-between font-bold text-slate-900">
+              <span>🌏 Continent of Asia</span>
+              <span class="text-xs text-hunger-dark font-bold">+ Click</span>
+            </div>
+            <p class="barrier-desc hidden mt-2 text-sm text-slate-700">China and India produce about half the world's amount. Almost all of it is used as food for people.</p>
+          </button>
+        </div>
+
+        <!-- Rice Farming Image Callout -->
+        <div class="mt-4 rounded-2xl overflow-hidden border-2 border-organic shadow-sm bg-white">
+          <img
+            src="rice-farming.JPG"
+            alt="Farmer planting rice seedlings in a flooded paddy reflecting a snow-capped mountain"
+            class="w-full h-64 sm:h-80 object-cover"
+          />
+        </div>
+		        <!-- Step 6 Class Vote: Can you name the crop? -->
+        <div class="mt-6 bg-husky-light border border-teal-200 rounded-xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="font-bold text-husky-dark text-lg">
+              🗳️ Class Vote: Can you name the crop?
+            </h3>
+            <div class="flex gap-2">
+              <button onclick="revealStep6Answer()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-husky hover:bg-husky-dark text-white transition">
+                Reveal Answer
+              </button>
+              <button onclick="resetStep6Vote()" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition">
+                Reset Votes
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="step6QuizVote">
+            <!-- Option A -->
+            <div id="s6-card-a" class="p-4 rounded-xl bg-white border-2 border-slate-200 flex flex-col gap-2 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800 text-sm">A) Corn</span>
+                <span id="s6-a-pct" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="s6-a-bar" class="h-full bg-husky transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div class="flex items-center justify-between mt-1">
+                <span id="s6-a-count" class="text-2xl font-extrabold text-slate-900">0</span>
+                <div class="flex gap-1.5">
+                  <button onclick="voteStep6('a', -1)" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs transition">−1</button>
+                  <button onclick="voteStep6('a', 1)" class="px-4 py-1.5 rounded-lg bg-husky hover:bg-husky-dark text-white font-bold text-xs transition active:scale-95">+1 Vote</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Option B -->
+            <div id="s6-card-b" class="p-4 rounded-xl bg-white border-2 border-slate-200 flex flex-col gap-2 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800 text-sm">B) Flour</span>
+                <span id="s6-b-pct" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="s6-b-bar" class="h-full bg-husky transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div class="flex items-center justify-between mt-1">
+                <span id="s6-b-count" class="text-2xl font-extrabold text-slate-900">0</span>
+                <div class="flex gap-1.5">
+                  <button onclick="voteStep6('b', -1)" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs transition">−1</button>
+                  <button onclick="voteStep6('b', 1)" class="px-4 py-1.5 rounded-lg bg-husky hover:bg-husky-dark text-white font-bold text-xs transition active:scale-95">+1 Vote</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Option C -->
+            <div id="s6-card-c" class="p-4 rounded-xl bg-white border-2 border-slate-200 flex flex-col gap-2 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800 text-sm">C) Paprika spice</span>
+                <span id="s6-c-pct" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="s6-c-bar" class="h-full bg-husky transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div class="flex items-center justify-between mt-1">
+                <span id="s6-c-count" class="text-2xl font-extrabold text-slate-900">0</span>
+                <div class="flex gap-1.5">
+                  <button onclick="voteStep6('c', -1)" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs transition">−1</button>
+                  <button onclick="voteStep6('c', 1)" class="px-4 py-1.5 rounded-lg bg-husky hover:bg-husky-dark text-white font-bold text-xs transition active:scale-95">+1 Vote</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Option D (Correct Answer) -->
+            <div id="s6-card-d" class="p-4 rounded-xl bg-white border-2 border-slate-200 flex flex-col gap-2 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800 text-sm">D) Rice</span>
+                <span id="s6-d-pct" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="s6-d-bar" class="h-full bg-husky transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div class="flex items-center justify-between mt-1">
+                <span id="s6-d-count" class="text-2xl font-extrabold text-slate-900">0</span>
+                <div class="flex gap-1.5">
+                  <button onclick="voteStep6('d', -1)" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs transition">−1</button>
+                  <button onclick="voteStep6('d', 1)" class="px-4 py-1.5 rounded-lg bg-husky hover:bg-husky-dark text-white font-bold text-xs transition active:scale-95">+1 Vote</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <p id="step6Feedback" class="text-sm font-semibold text-organic-dark hidden"></p>
+            <span class="text-xs font-bold text-slate-600 ml-auto">Total Votes: <span id="s6-total-votes">0</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!--==========================
+           STEP 7: WARM-UP & BRIDGE TO NORMAN BORLAUG
+    =========================== -->
+      <section id="step-7" class="step-panel">
+        <div class="mb-5">
+          <span class="inline-block px-3 py-1 rounded-full bg-husky-light text-husky-dark text-xs font-bold uppercase tracking-wider mb-2">
+            Step 7 • Bridge Warm-Up
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Warm-Up: Jump Back to 1944!</h2>
+          <p class="text-slate-600 mt-1">Get ready for the <strong>Can You Feed the World?</strong> interactive on Norman Borlaug &amp; the Green Revolution.</p>
+        </div>
+
+        <!-- Classroomscreen-Style Prompt -->
+        <div class="bg-husky-dark text-white rounded-2xl p-5 sm:p-6 mb-6 shadow-md">
+          <p class="text-base sm:text-lg leading-relaxed">
+            <strong>Imagine you are a small farmer in 1944.</strong> You have <u>no factory-made plant food</u> <em>(synthetic fertilizer)</em>, <u>no bug spray</u> <em>(pesticides)</em>, and <u>no farm machines</u>—and your crops are struggling to grow enough food to feed your community.
+          </p>
+        </div>
+
+        <!-- Priority Poll -->
+        <div class="mb-5">
+          <p class="font-bold text-slate-900 mb-2">1. Pick your #1 priority to ask a scientist for help:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="pollOptions">
+            <button onclick="selectPoll(this, 'Stronger, disease-resistant seeds')" class="poll-btn p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-husky text-left text-sm font-semibold transition">
+              A) Stronger, disease-resistant seeds
+            </button>
+            <button onclick="selectPoll(this, 'Better watering & factory-made plant food')" class="poll-btn p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-husky text-left text-sm font-semibold transition">
+              B) Better watering &amp; factory-made plant food
+            </button>
+            <button onclick="selectPoll(this, 'Farming education & tools')" class="poll-btn p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-husky text-left text-sm font-semibold transition">
+              C) Farming education &amp; tools
+            </button>
+          </div>
+        </div>
+
+        <!-- Sentence Starter Input -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 mb-6">
+          <label for="starterInput" class="block font-bold text-slate-900 mb-2">
+            2. Finish the sentence starter:
+          </label>
+          <p class="text-sm text-slate-700 mb-2 italic">
+            “To help small farmers grow a <strong>sufficient</strong> amount of food, I would ask a scientist to create...”
+          </p>
+          <input id="starterInput" type="text" placeholder="Type your idea here..." class="w-full border border-slate-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-husky bg-white" />
+          <div class="mt-3 flex flex-wrap items-center gap-3">
+            <button onclick="copyResponse()" class="bg-organic-dark hover:bg-green-800 text-white font-bold px-5 py-2.5 rounded-xl transition active:scale-95 text-sm">
+              Copy My Response 📋
+            </button>
+            <span id="copyStatus" class="text-sm font-semibold text-organic-dark"></span>
+          </div>
+        </div>
+
+        <!-- Vocab Preview for Norman Borlaug Interactive -->
+        <div class="bg-husky-light border border-teal-200 rounded-xl p-4">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-husky-dark mb-2">
+            Watch for these 4 words in “Can You Feed the World?”:
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full bg-white border border-teal-300 text-sm font-bold text-husky-dark">epidemic</span>
+            <span class="px-3 py-1 rounded-full bg-white border border-teal-300 text-sm font-bold text-husky-dark">high-yield</span>
+            <span class="px-3 py-1 rounded-full bg-white border border-teal-300 text-sm font-bold text-husky-dark">resistant</span>
+            <span class="px-3 py-1 rounded-full bg-white border border-teal-300 text-sm font-bold text-husky-dark">sufficient</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Footer -->
+    <footer class="bg-slate-100 border-t border-slate-200 px-5 py-4 sm:px-8 flex items-center justify-between">
+      <button id="prevBtn" onclick="changeStep(-1)" class="px-5 py-2.5 rounded-xl font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 transition disabled:opacity-40 disabled:cursor-not-allowed">
+        ← Previous
+      </button>
+      <div class="hidden sm:flex items-center gap-1.5" id="stepDots">
+        <!-- Populated by JS -->
+      </div>
+      <button id="nextBtn" onclick="changeStep(1)" class="px-5 py-2.5 rounded-xl font-bold text-white bg-husky hover:bg-husky-dark transition disabled:opacity-40 disabled:cursor-not-allowed">
+        Next →
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    const totalSteps = 7;
+    let currentStep = 1;
+    let selectedPriority = '';
+
+    // Initialize navigation dots
+    function initDots() {
+      const container = document.getElementById('stepDots');
+      container.innerHTML = '';
+      for (let i = 1; i <= totalSteps; i++) {
+        const dot = document.createElement('button');
+        dot.className = `w-2.5 h-2.5 rounded-full transition-all ${i === currentStep ? 'bg-husky w-6' : 'bg-slate-300 hover:bg-slate-400'}`;
+        dot.setAttribute('aria-label', `Go to step ${i}`);
+        dot.onclick = () => goToStep(i);
+        container.appendChild(dot);
+      }
+    }
+
+    function updateUI() {
+      // Show active panel
+      for (let i = 1; i <= totalSteps; i++) {
+        const panel = document.getElementById(`step-${i}`);
+        panel.classList.toggle('active', i === currentStep);
+      }
+
+      // Update header & progress bar
+      document.getElementById('stepIndicator').textContent = `Step ${currentStep} of ${totalSteps}`;
+      document.getElementById('progressBar').style.width = `${(currentStep / totalSteps) * 100}%`;
+
+      // Update prev/next buttons
+      document.getElementById('prevBtn').disabled = currentStep === 1;
+      document.getElementById('nextBtn').disabled = currentStep === totalSteps;
+      document.getElementById('nextBtn').textContent = currentStep === totalSteps ? 'Done ✓' : 'Next →';
+
+      initDots();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeStep(delta) {
+      const next = currentStep + delta;
+      if (next >= 1 && next <= totalSteps) {
+        currentStep = next;
+        updateUI();
+      }
+    }
+
+    function goToStep(step) {
+      if (step >= 1 && step <= totalSteps) {
+        currentStep = step;
+        updateUI();
+      }
+    }
+
+    // Step 1 Quick Show of Hands Poll Logic
+    const organicPoll = { yes: 0, maybe: 0, no: 0 };
+
+    function voteOrganicPoll(choice, delta) {
+      organicPoll[choice] = Math.max(0, organicPoll[choice] + delta);
+      renderOrganicPoll();
+    }
+
+    function resetOrganicPoll() {
+      organicPoll.yes = 0;
+      organicPoll.maybe = 0;
+      organicPoll.no = 0;
+      renderOrganicPoll();
+    }
+
+    function renderOrganicPoll() {
+      const total = organicPoll.yes + organicPoll.maybe + organicPoll.no;
+      document.getElementById('poll-total-votes').textContent = total;
+
+      ['yes', 'maybe', 'no'].forEach(key => {
+        const count = organicPoll[key];
+        const pct = total === 0 ? 0 : Math.round((count / total) * 100);
+        document.getElementById(`poll-${key}-count`).textContent = count;
+        document.getElementById(`poll-${key}-pct`).textContent = `${pct}%`;
+        document.getElementById(`poll-${key}-bar`).style.width = `${pct}%`;
+      });
+    }
+
+    // Step 2 Quick Check Class Vote Logic
+    const qcVotes = { a: 0, b: 0, c: 0, d: 0 };
+
+    function voteQuickCheck(choice, delta) {
+      qcVotes[choice] = Math.max(0, qcVotes[choice] + delta);
+      renderQuickCheckVotes();
+    }
+
+    function renderQuickCheckVotes() {
+      const total = qcVotes.a + qcVotes.b + qcVotes.c + qcVotes.d;
+      document.getElementById('qc-total-votes').textContent = total;
+
+      ['a', 'b', 'c', 'd'].forEach(key => {
+        const count = qcVotes[key];
+        const pct = total === 0 ? 0 : Math.round((count / total) * 100);
+        document.getElementById(`qc-${key}-count`).textContent = count;
+        document.getElementById(`qc-${key}-pct`).textContent = `${pct}%`;
+        document.getElementById(`qc-${key}-bar`).style.width = `${pct}%`;
+      });
+    }
+
+    function revealQuickCheckAnswer() {
+      const feedback = document.getElementById('step2Feedback');
+      document.getElementById('qc-card-c').classList.remove('border-slate-200', 'bg-white');
+      document.getElementById('qc-card-c').classList.add('border-organic', 'bg-organic-light');
+      feedback.textContent = 'Correct Answer: C! Certified organic farming restricts synthetic fertilizers, pesticides, hormones, antibiotics, and GMOs.';
+      feedback.classList.remove('hidden');
+    }
+
+    function resetQuickCheckVote() {
+      qcVotes.a = 0;
+      qcVotes.b = 0;
+      qcVotes.c = 0;
+      qcVotes.d = 0;
+      renderQuickCheckVotes();
+
+      const cardC = document.getElementById('qc-card-c');
+      cardC.classList.remove('border-organic', 'bg-organic-light');
+      cardC.classList.add('border-slate-200', 'bg-white');
+      document.getElementById('step2Feedback').classList.add('hidden');
+    }
+
+    // Step 3 Matching Activity
+    function checkMatches() {
+      const m1 = document.getElementById('match1').value;
+      const m2 = document.getElementById('match2').value;
+      const m3 = document.getElementById('match3').value;
+      const feedback = document.getElementById('matchFeedback');
+
+      if (!m1 || !m2 || !m3) {
+        feedback.textContent = 'Please select an answer for all 3 terms first!';
+        feedback.className = 'text-sm font-semibold text-amber-700';
+        return;
+      }
+
+      if (m1 === 'food' && m2 === 'bug' && m3 === 'seed') {
+        feedback.textContent = '🎉 Awesome job! All 3 matches are correct!';
+        feedback.className = 'text-sm font-semibold text-organic-dark';
+      } else {
+        feedback.textContent = 'Keep trying! Double-check the cards above and try again.';
+        feedback.className = 'text-sm font-semibold text-red-600';
+      }
+    }
+
+    // Step 4 Scenario Toggle
+    function showFarmScenario(type) {
+      const btnChoice = document.getElementById('btnChoice');
+      const btnNecessity = document.getElementById('btnNecessity');
+      const cardChoice = document.getElementById('cardChoice');
+      const cardNecessity = document.getElementById('cardNecessity');
+
+      if (type === 'choice') {
+        btnChoice.className = 'px-5 py-2.5 rounded-lg text-sm font-bold bg-white text-organic-dark shadow transition';
+        btnNecessity.className = 'px-5 py-2.5 rounded-lg text-sm font-bold text-slate-700 transition';
+        cardChoice.className = 'rounded-2xl p-6 border-2 border-organic bg-organic-light shadow-md transition-all';
+        cardNecessity.className = 'rounded-2xl p-6 border-2 border-slate-200 bg-slate-50 opacity-70 transition-all';
+      } else {
+        btnNecessity.className = 'px-5 py-2.5 rounded-lg text-sm font-bold bg-white text-hunger-dark shadow transition';
+        btnChoice.className = 'px-5 py-2.5 rounded-lg text-sm font-bold text-slate-700 transition';
+        cardNecessity.className = 'rounded-2xl p-6 border-2 border-hunger bg-hunger-light shadow-md transition-all';
+        cardChoice.className = 'rounded-2xl p-6 border-2 border-slate-200 bg-slate-50 opacity-70 transition-all';
+      }
+    }
+
+    // Step 4 Compare Class Vote Logic
+    const step4Votes = { choice: 0, necessity: 0 };
+
+    function voteStep4(side, delta) {
+      step4Votes[side] = Math.max(0, step4Votes[side] + delta);
+      renderStep4Votes();
+    }
+
+    function resetStep4Vote() {
+      step4Votes.choice = 0;
+      step4Votes.necessity = 0;
+      renderStep4Votes();
+    }
+
+    function renderStep4Votes() {
+      const total = step4Votes.choice + step4Votes.necessity;
+      document.getElementById('s4-total-votes').textContent = total;
+
+      ['choice', 'necessity'].forEach(key => {
+        const count = step4Votes[key];
+        const pct = total === 0 ? 0 : Math.round((count / total) * 100);
+        document.getElementById(`s4-${key}-count`).textContent = count;
+        document.getElementById(`s4-${key}-pct`).textContent = `${pct}%`;
+        document.getElementById(`s4-${key}-bar`).style.width = `${pct}%`;
+      });
+    }
+
+    // Step 6 Reveal Barrier Cards
+    function revealBarrier(btn) {
+      const desc = btn.querySelector('.barrier-desc');
+      const isHidden = desc.classList.contains('hidden');
+      desc.classList.toggle('hidden');
+      btn.classList.toggle('border-hunger', isHidden);
+      btn.classList.toggle('bg-amber-50', isHidden);
+      const tag = btn.querySelector('span.text-xs');
+      if (tag) tag.textContent = isHidden ? '− Hide' : '+ Click';
+    }
+    // Step 6 Class Vote Logic
+    const s6Votes = { a: 0, b: 0, c: 0, d: 0 };
+
+    function voteStep6(choice, delta) {
+      s6Votes[choice] = Math.max(0, s6Votes[choice] + delta);
+      renderStep6Votes();
+    }
+
+    function renderStep6Votes() {
+      const total = s6Votes.a + s6Votes.b + s6Votes.c + s6Votes.d;
+      document.getElementById('s6-total-votes').textContent = total;
+
+      ['a', 'b', 'c', 'd'].forEach(key => {
+        const count = s6Votes[key];
+        const pct = total === 0 ? 0 : Math.round((count / total) * 100);
+        document.getElementById(`s6-${key}-count`).textContent = count;
+        document.getElementById(`s6-${key}-pct`).textContent = `${pct}%`;
+        document.getElementById(`s6-${key}-bar`).style.width = `${pct}%`;
+      });
+    }
+
+    function revealStep6Answer() {
+      const feedback = document.getElementById('step6Feedback');
+      document.getElementById('s6-card-d').classList.remove('border-slate-200', 'bg-white');
+      document.getElementById('s6-card-d').classList.add('border-organic', 'bg-organic-light');
+      feedback.textContent = 'Correct Answer: D) Rice! It grows best in flooded fields (paddies) and feeds more than half the world.';
+      feedback.classList.remove('hidden');
+    }
+
+    function resetStep6Vote() {
+      s6Votes.a = 0;
+      s6Votes.b = 0;
+      s6Votes.c = 0;
+      s6Votes.d = 0;
+      renderStep6Votes();
+
+      const cardD = document.getElementById('s6-card-d');
+      cardD.classList.remove('border-organic', 'bg-organic-light');
+      cardD.classList.add('border-slate-200', 'bg-white');
+      document.getElementById('step6Feedback').classList.add('hidden');
+    }
+
+    // Step 7 Poll Selection
+    function selectPoll(btn, label) {
+      selectedPriority = label;
+      document.querySelectorAll('.poll-btn').forEach(b => {
+        b.classList.remove('border-husky', 'bg-husky-light', 'text-husky-dark');
+        b.classList.add('border-slate-200', 'bg-white');
+      });
+      btn.classList.remove('border-slate-200', 'bg-white');
+      btn.classList.add('border-husky', 'bg-husky-light', 'text-husky-dark');
+    }
+
+    // Step 7 Copy Response (uses document.execCommand for iframe compatibility)
+    function copyResponse() {
+      const idea = document.getElementById('starterInput').value.trim();
+      const status = document.getElementById('copyStatus');
+      const priorityText = selectedPriority ? `My #1 Priority: ${selectedPriority}\n` : '';
+      const fullText = `${priorityText}To help small farmers grow a sufficient amount of food, I would ask a scientist to create ${idea || '[your idea here]'}.`;
+
+      const temp = document.createElement('textarea');
+      temp.value = fullText;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        status.textContent = 'Copied! Ready to paste into Canvas.';
+      } catch (err) {
+        status.textContent = 'Could not copy automatically—select and copy your text manually.';
+      }
+      document.body.removeChild(temp);
+    }
+
+    // Initialize on load
+    updateUI();
+  </script>
+</body>
+</html>
