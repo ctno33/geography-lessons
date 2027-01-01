@@ -477,37 +477,36 @@
   </svg>
 </div>
         
-        <!-------- Interactive Activity -------->
+<!-- Interactive Activity -->
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6">
           <h3 class="font-bold text-slate-900 text-lg mb-1">Mini-Activity: What do you notice?</h3>
           <p class="text-sm text-slate-600 mb-4">Select the best possible answer. <strong>Check Matches</strong>.</p>
           <div class="space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-3.5 rounded-xl border border-slate-200">
-              <span class="font-bold text-slate-800">1. Types of produce</span>
+              <span class="font-bold text-slate-800">1. Produce Sections</span>
               <select id="match1" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-husky">
-                <option value="">-- Which is true: --</option>
-                <option value="bug">Bug spray &amp; weed killers</option>
-                <option value="two">Grocery stores clearly mark general produce vs. organic.</option>
-                <option value="seed">Lab-changed seeds</option>
+                <option value="">-- How many produce sections? --</option>
+                <option value="one">One section of produce.</option>
+                <option value="two">Two sections of produce.</option>
+                <option value="three">Three sections of produce.</option>
               </select>
             </div>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-3.5 rounded-xl border border-slate-200">
-              <span class="font-bold text-slate-800">2. Pesticides</span>
+              <span class="font-bold text-slate-800">2. Prices</span>
               <select id="match2" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-husky">
-                <option value="">-- Choose meaning --</option>
-                <option value="bug">Bug spray &amp; weed killers</option>
-                <option value="food">Factory-made plant food</option>
-                <option value="seed">Lab-changed seeds</option>
+                <option value="">-- Which have the highest cost? --</option>
+                <option value="gen">General Produce</option>
+                <option value="org">Organic Produce</option>
+                <option value="both">They're about the same.</option>
               </select>
             </div>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-3.5 rounded-xl border border-slate-200">
-              <span class="font-bold text-slate-800">3. GMOs</span>
+              <span class="font-bold text-slate-800">3. How 'bout them apples?</span>
               <select id="match3" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-husky">
-                <option value="">-- Choose meaning --</option>
-       <option 
-value="bug">Bug spray &amp; weed killers</option>
-                <option value="food">Factory-made plant food</option>
-                <option value="seed">Lab-changed seeds</option>
+                <option value="">-- Which would be accurate? --</option>
+       <option value="up">General for $1.50 and Organic for $2.80</option>
+                <option value="down">General for $2.50 and Organic for $1.75</option>
+                <option value="same">Both would be $2.00</option>
               </select>
             </div>
           </div>
@@ -536,10 +535,10 @@ value="bug">Bug spray &amp; weed killers</option>
         <div class="flex justify-center mb-6">
           <div class="inline-flex bg-slate-200 p-1.5 rounded-xl">
             <button id="btnChoice" onclick="showFarmScenario('choice')" class="px-5 py-2.5 rounded-lg text-sm font-bold bg-white text-organic-dark shadow transition">
-              🇺🇸 Certified U.S. Farm (Choice)
+              :us: Certified U.S. Farm (Choice)
             </button>
             <button id="btnNecessity" onclick="showFarmScenario('necessity')" class="px-5 py-2.5 rounded-lg text-sm font-bold text-slate-700 transition">
-              🌍 Rural Developing Farm (Necessity)
+              :earth_africa: Rural Developing Farm (Necessity)
             </button>
           </div>
         </div>
@@ -549,7 +548,7 @@ value="bug">Bug spray &amp; weed killers</option>
           <div id="cardChoice" class="rounded-2xl p-6 border-2 border-organic bg-organic-light shadow-md transition-all">
             <div class="flex items-center justify-between mb-3">
               <span class="px-3 py-1 rounded-full bg-organic-dark text-white text-xs font-bold uppercase">Organic by Choice</span>
-              <span class="text-2xl">🇺🇸</span>
+              <span class="text-2xl">:us:</span>
             </div>
             <h3 class="text-xl font-extrabold text-slate-900 mb-3">Wealthier Countries (e.g., U.S.)</h3>
             <ul class="space-y-3 text-slate-800 text-sm sm:text-base">
@@ -563,7 +562,7 @@ value="bug">Bug spray &amp; weed killers</option>
           <div id="cardNecessity" class="rounded-2xl p-6 border-2 border-slate-200 bg-slate-50 opacity-70 transition-all">
             <div class="flex items-center justify-between mb-3">
               <span class="px-3 py-1 rounded-full bg-hunger-dark text-white text-xs font-bold uppercase">Organic by Necessity</span>
-              <span class="text-2xl">🌍</span>
+              <span class="text-2xl">:earth_africa:</span>
             </div>
             <h3 class="text-xl font-extrabold text-slate-900 mb-3">Less Developed Countries</h3>
             <ul class="space-y-3 text-slate-800 text-sm sm:text-base">
@@ -1029,26 +1028,46 @@ value="bug">Bug spray &amp; weed killers</option>
     }
 
     // Step 3 Matching Activity
-    function checkMatches() {
-      const m1 = document.getElementById('match1').value;
-      const m2 = document.getElementById('match2').value;
-      const m3 = document.getElementById('match3').value;
-      const feedback = document.getElementById('matchFeedback');
+ function checkMatches() {
+  const answers = {
+    match1: 'two',
+    match2: 'org',
+    match3: 'up'
+  };
 
-      if (!m1 || !m2 || !m3) {
-        feedback.textContent = 'Please select an answer for all 3 terms first!';
-        feedback.className = 'text-sm font-semibold text-amber-700';
-        return;
-      }
+  let correctCount = 0;
+  const total = Object.keys(answers).length;
 
-      if (m1 === 'food' && m2 === 'bug' && m3 === 'seed') {
-        feedback.textContent = '🎉 Awesome job! All 3 matches are correct!';
-        feedback.className = 'text-sm font-semibold text-organic-dark';
-      } else {
-        feedback.textContent = 'Keep trying! Double-check the cards above and try again.';
-        feedback.className = 'text-sm font-semibold text-red-600';
-      }
+  for (const [id, correctValue] of Object.entries(answers)) {
+    const select = document.getElementById(id);
+    if (!select) continue;
+
+    // Reset previous styles
+    select.classList.remove('border-slate-300', 'border-green-500', 'bg-green-50', 'border-red-500', 'bg-red-50');
+
+    // Apply green for correct, red for incorrect
+    if (select.value === correctValue) {
+      correctCount++;
+      select.classList.add('border-green-500', 'bg-green-50');
+    } else {
+      select.classList.add('border-red-500', 'bg-red-50');
     }
+  }
+
+  // Update the inline feedback span
+  const feedback = document.getElementById('matchFeedback');
+  if (!feedback) return;
+
+  feedback.classList.remove('text-green-700', 'text-amber-700');
+
+  if (correctCount === total) {
+    feedback.textContent = `Great job! You got ${correctCount}/${total} correct.`;
+    feedback.classList.add('text-green-700');
+  } else {
+    feedback.textContent = `You got ${correctCount}/${total}. Check the red boxes and try again!`;
+    feedback.classList.add('text-amber-700');
+  }
+}
 
     // Step 4 Scenario Toggle
     function showFarmScenario(type) {
