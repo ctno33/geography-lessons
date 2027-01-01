@@ -652,9 +652,18 @@ value="bug">Bug spray &amp; weed killers</option>
             class="w-full h-auto rounded-2xl border-4 border-organic-dark shadow-sm"
           />
         </div>
-<h3 class="text-lg font-bold text-slate-900 mb-2">What do ladybugs have to do with farming?</h3>
-        <p class="text-slate-700 mb-4">Ladybugs are natural predators
-          
+          <h3 class="text-lg font-bold text-slate-900 mb-2">What do ladybugs have to do with farming?</h3>
+          <select id="ladybugSelect" onchange="showLadybugInfo()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-husky mb-4">
+            <option value="">-- Select the main idea --</option>
+            <option value="a">A) Ladybugs are pests that harm crops.</option>
+            <option value="b">B) Ladybugs are natural predators for pests.</option>
+            <option value="c">C) Ladybugs are used to pollinate crops.</option>
+            <option value="d">D) Ladybugs are a type of fertilizer.</option>
+          </select>
+        <div id="ladybugInfo" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6">
+          <p class="text-sm text-slate-700" id="ladybugInfoText"></p>
+        </div> 
+
         <!-- Ladybugs Heading -->
         <h2 class="mt-8 mb-4 text-2xl sm:text-3xl font-extrabold text-slate-900">Ladybugs? Yes, ladybugs!</h2>
 
@@ -1087,7 +1096,40 @@ value="bug">Bug spray &amp; weed killers</option>
         document.getElementById(`s4-${key}-bar`).style.width = `${pct}%`;
       });
     }
+    // Step 5 Ladybug Info Logic
+function showLadybugInfo() {
+  const select = document.getElementById('ladybugSelect');
+  const infoBox = document.getElementById('ladybugInfo');
+  const infoText = document.getElementById('ladybugInfoText');
+  const value = select.value;
 
+  // Hide the box if the user goes back to the default placeholder option
+  if (!value) {
+    infoBox.classList.add('hidden');
+    return;
+  }
+
+  // Messages for each option
+  const feedback = {
+    a: "Not quite! Ladybugs actually help protect crops rather than harm them.",
+    b: "Correct! Ladybugs are natural predators that eat pests like aphids, keeping crops healthy without chemical pesticides.",
+    c: "Not quite. While they might occasionally visit flowers, bees and butterflies are the main pollinators.",
+    d: "Incorrect. Ladybugs are insects that manage pests, not a type of fertilizer."
+  };
+
+  // Update the text and make the box visible
+  infoText.textContent = feedback[value];
+  infoBox.classList.remove('hidden');
+
+  // Optional: Swap border/background colors to show green for correct and red for incorrect
+  infoBox.classList.remove('bg-slate-50', 'border-slate-200', 'bg-green-50', 'border-green-300', 'bg-red-50', 'border-red-300');
+  
+  if (value === 'b') {
+    infoBox.classList.add('bg-green-50', 'border-green-300');
+  } else {
+    infoBox.classList.add('bg-red-50', 'border-red-300');
+  }
+}
     // Step 6 Reveal Barrier Cards
     function revealBarrier(btn) {
       const desc = btn.querySelector('.barrier-desc');
