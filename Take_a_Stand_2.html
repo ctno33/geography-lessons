@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take a Stand & Sketch — Agricultural Technology</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Caveat (for playful sketch feel) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        hand: ['Caveat', 'cursive'],
+                    },
+                    colors: {
+                        cream: '#FAF9F5',
+                        sage: {
+                            50: '#F2F7F4',
+                            100: '#E1EDE6',
+                            200: '#C5DDD0',
+                            300: '#9CC4B0',
+                            500: '#4A8B6F',
+                            600: '#356E55',
+                            700: '#265340',
+                            800: '#1D4132',
+                            900: '#152F24',
+                        },
+                        harvest: {
+                            50: '#FDF8F2',
+                            100: '#F9ECDC',
+                            500: '#D97706',
+                            600: '#B45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF9F5;
+            color: #1E293B;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtle dot grid for the drawing canvas background */
+        .canvas-grid {
+            background-color: #FFFFFF;
+            background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+
+        /* Animated "circled" effect for the Opinion buttons */
+        .stance-btn {
+            position: relative;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .stance-btn.selected-agree {
+            background-color: #E1EDE6;
+            border-color: #265340;
+            color: #152F24;
+            transform: scale(1.02);
+            box-shadow: 0 0 0 3px rgba(53, 110, 85, 0.25), 0 8px 16px -4px rgba(38, 83, 64, 0.15);
+        }
+
+        .stance-btn.selected-disagree {
+            background-color: #FEE2E2;
+            border-color: #B91C1C;
+            color: #7F1D1D;
+            transform: scale(1.02);
+            box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.25), 0 8px 16px -4px rgba(185, 28, 28, 0.15);
+        }
+
+        .stance-btn svg.circle-mark {
+            opacity: 0;
+            transform: scale(0.85) rotate(-6deg);
+            transition: all 0.3s ease;
+        }
+
+        .stance-btn.selected-agree svg.circle-mark,
+        .stance-btn.selected-disagree svg.circle-mark {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+        }
+
+        /* Custom sleek scrollbar for textareas */
+        textarea::-webkit-scrollbar {
+            width: 6px;
+        }
+        textarea::-webkit-scrollbar-thumb {
+            background-color: #CBD5E1;
+            border-radius: 9999px;
+        }
+
+        /* Ensure canvas fills container crisply */
+        canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+
+        /* Print Stylesheet for clean PDF / Paper output */
+        @media print {
+            @page {
+                size: letter portrait;
+                margin: 0.4in;
+            }
+            body {
+                background-color: #FFFFFF !important;
+                color: #000000 !important;
+                font-size: 10.5pt;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-container {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .print-card {
+                box-shadow: none !important;
+                border: 1px solid #CBD5E1 !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+                background-color: #FFFFFF !important;
+            }
+            .canvas-wrapper {
+                height: 240px !important;
+                border: 1px solid #94A3B8 !important;
+            }
+            input, textarea {
+                border-color: #94A3B8 !important;
+                background-color: transparent !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Sticky Toolbar (Hidden on Print) -->
+    <header class="no-print sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-sage-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Live Completion Progress -->
+            <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+                <span class="text-xs font-bold uppercase tracking-wider text-sage-800 whitespace-nowrap">
+                    Progress
+                </span>
+                <div class="flex-1 h-2.5 bg-sage-100 rounded-full overflow-hidden max-w-xs border border-sage-200">
+                    <div id="progressBar" class="h-full bg-sage-600 rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+                </div>
+                <span id="progressText" class="text-xs font-bold text-sage-700 w-10 text-right">0%</span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-300 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    Reset Form
+                </button>
+               <button onclick="saveWorksheetAsPNG()" id="savePngBtn" class="bg-teal-700 hover:bg-teal-800 text-white font-semibold px-4 py-2 rounded-lg shadow">
+                    Save as PNG
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Printable Worksheet Container -->
+    <main class="print-container max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+        <div class="bg-white rounded-2xl shadow-lg shadow-sage-900/5 border border-sage-200/80 p-5 sm:p-8 print-card space-y-6">
+
+            <!-- 1. HEADER & STUDENT INFO -->
+            <div class="border-b-2 border-sage-700 pb-5">
+                <!-- Custom Illustrated Header Banner -->
+                <div class="bg-[#1d2e23] rounded-2xl border-b-[5px] border-r-[3px] border-[#121d16] shadow-md px-4 sm:px-8 py-5 sm:py-6 text-center">
+                    <!-- Top Text Stack -->
+                    <p class="text-white italic font-bold text-base sm:text-lg tracking-wide leading-tight">
+                        Take a Stand &amp; Sketch
+                    </p>
+                    <p class="text-white/95 font-bold uppercase text-[10px] sm:text-xs tracking-[0.26em] mt-1">
+                        Formative Assessment &bull; Grade 6
+                    </p>
+                    <h1 class="text-[#e8781f] font-extrabold uppercase text-2xl sm:text-4xl md:text-[2.6rem] tracking-wide mt-1 leading-none">
+                        The Green Revolution
+                    </h1>
+
+                    <!-- Panoramic Vector Illustration Window -->
+                    <div class="mt-4 mb-3.5 rounded-xl overflow-hidden border border-[#121d16]/70 shadow-inner bg-[#7ec4dc]">
+                        <svg viewBox="0 0 1000 185" class="w-full h-auto block" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Panoramic agricultural technology illustration with wheat, tractor, barn, silo, windmill, and sun">
+                            <!-- Sky -->
+                            <rect x="0" y="0" width="1000" height="185" fill="#7ec4dc" />
+
+                            <!-- Pale Cream Sun -->
+                            <circle cx="885" cy="56" r="35" fill="#f5edd6" />
+
+                            <!-- Distant Olive/Sage Hill Band -->
+                            <path d="M0,104 Q190,94 370,100 T750,102 Q890,98 1000,92 L1000,130 L0,130 Z" fill="#87b058" />
+
+                            <!-- Horizontal Irrigation / River Stripe -->
+                            <rect x="0" y="128" width="1000" height="20" fill="#5eb3d6" />
+
+                            <!-- Foreground Darker Grass Green Band -->
+                            <rect x="0" y="148" width="1000" height="37" fill="#4f7f38" />
+
+                            <!-- Left: 7 Golden-Orange Wheat/Grain Stalks -->
+                            <g fill="#e6a930" stroke="#e6a930" stroke-linecap="round">
+                                <!-- Stalk 1 -->
+                                <line x1="56" y1="150" x2="56" y2="108" stroke-width="3.5" />
+                                <path d="M56,94 C63,94 63,106 56,115 C49,106 49,94 56,94 Z" stroke="none" />
+                                <!-- Stalk 2 -->
+                                <line x1="80" y1="150" x2="80" y2="108" stroke-width="3.5" />
+                                <path d="M80,94 C87,94 87,106 80,115 C73,106 73,94 80,94 Z" stroke="none" />
+                                <!-- Stalk 3 -->
+                                <line x1="104" y1="150" x2="104" y2="108" stroke-width="3.5" />
+                                <path d="M104,94 C111,94 111,106 104,115 C97,106 97,94 104,94 Z" stroke="none" />
+                                <!-- Stalk 4 -->
+                                <line x1="128" y1="150" x2="128" y2="108" stroke-width="3.5" />
+                                <path d="M128,94 C135,94 135,106 128,115 C121,106 121,94 128,94 Z" stroke="none" />
+                                <!-- Stalk 5 -->
+                                <line x1="152" y1="150" x2="152" y2="108" stroke-width="3.5" />
+                                <path d="M152,94 C159,94 159,106 152,115 C145,106 145,94 152,94 Z" stroke="none" />
+                                <!-- Stalk 6 -->
+                                <line x1="176" y1="150" x2="176" y2="108" stroke-width="3.5" />
+                                <path d="M176,94 C183,94 183,106 176,115 C169,106 169,94 176,94 Z" stroke="none" />
+                                <!-- Stalk 7 -->
+                                <line x1="200" y1="150" x2="200" y2="108" stroke-width="3.5" />
+                                <path d="M200,94 C207,94 207,106 200,115 C193,106 193,94 200,94 Z" stroke="none" />
+                            </g>
+
+                            <!-- Mid-Left: Dark Forest-Green Tractor Silhouette (facing right) -->
+                            <g fill="#284228" transform="translate(268, 86)">
+                                <!-- Cab -->
+                                <rect x="18" y="4" width="20" height="22" rx="1" />
+                                <!-- Hood / Engine Body -->
+                                <rect x="0" y="26" width="44" height="22" rx="1" />
+                                <!-- Front Nose Detail -->
+                                <rect x="38" y="31" width="6" height="17" />
+                                <!-- Rear Small Wheel -->
+                                <circle cx="6" cy="54" r="8" />
+                                <!-- Front Large Wheel -->
+                                <circle cx="34" cy="49" r="14" />
+                            </g>
+
+                            <!-- Center: Cream Silo with Terracotta Dome -->
+                            <g transform="translate(407, 40)">
+                                <!-- Dome -->
+                                <path d="M0,18 A15,18 0 0,1 30,18 Z" fill="#b03d22" stroke="#1d2e23" stroke-width="2" />
+                                <!-- Silo Body -->
+                                <rect x="0" y="18" width="30" height="75" fill="#f5f0e1" stroke="#1d2e23" stroke-width="2" />
+                            </g>
+
+                            <!-- Center: Cream Barn with Terracotta Pitched Roof -->
+                            <g transform="translate(437, 34)">
+                                <!-- Barn Walls -->
+                                <rect x="6" y="36" width="108" height="63" fill="#f5f0e1" stroke="#1d2e23" stroke-width="2" />
+                                <!-- Pitched Roof -->
+                                <polygon points="-4,38 60,0 124,38" fill="#b03d22" stroke="#1d2e23" stroke-width="2" stroke-linejoin="round" />
+                                <!-- Doorway -->
+                                <rect x="24" y="62" width="20" height="37" fill="#284228" />
+                                <!-- Two Small Square Windows -->
+                                <rect x="57" y="55" width="16" height="20" fill="#284228" />
+                                <rect x="83" y="55" width="16" height="20" fill="#284228" />
+                            </g>
+
+                            <!-- Mid-Right: Lattice Windmill Tower -->
+                            <g transform="translate(766, 22)">
+                                <!-- Tower Legs -->
+                                <line x1="18" y1="24" x2="6" y2="122" stroke="#1d2e23" stroke-width="3" stroke-linecap="round" />
+                                <line x1="18" y1="24" x2="30" y2="122" stroke="#1d2e23" stroke-width="3" stroke-linecap="round" />
+                                <!-- Horizontal Crossbar -->
+                                <line x1="11" y1="78" x2="25" y2="78" stroke="#1d2e23" stroke-width="2.5" />
+                                <!-- Dark Hub Outline -->
+                                <circle cx="18" cy="24" r="9" fill="#1d2e23" />
+                                <!-- Orange Center Hub -->
+                                <circle cx="18" cy="24" r="6.5" fill="#e8781f" />
+                                <!-- Four White Angled Blades -->
+                                <g stroke="#ffffff" stroke-width="3.5" stroke-linecap="round">
+                                    <line x1="18" y1="24" x2="-2" y2="0" />
+                                    <line x1="18" y1="24" x2="38" y2="0" />
+                                    <line x1="18" y1="24" x2="-2" y2="48" />
+                                    <line x1="18" y1="24" x2="38" y2="48" />
+                                </g>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Bottom Text -->
+                    <p class="text-white font-extrabold uppercase text-xs sm:text-sm md:text-base tracking-widest">
+                        S-O-S SUMMARY <span class="text-[#9cc255] italic lowercase font-bold tracking-normal mx-1.5">plus</span> QUICKDRAW
+                    </p>
+                </div>
+
+                <!-- Editable Student Info Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 mt-5 pt-4 border-t border-slate-200">
+                    <div class="sm:col-span-6 flex items-end gap-2">
+                        <label for="studentName" class="text-xs font-extrabold uppercase tracking-wider text-slate-700 whitespace-nowrap pb-1">Name:</label>
+                        <input id="studentName" type="text" placeholder="Enter your full name" class="track-field w-full border-b-2 border-slate-300 focus:border-sage-600 bg-transparent px-1 py-0.5 text-sm font-medium text-slate-900 outline-none transition">
+                    </div>
+                    <div class="sm:col-span-4 flex items-end gap-2">
+                        <label for="studentDate" class="text-xs font-extrabold uppercase tracking-wider text-slate-700 whitespace-nowrap pb-1">Date:</label>
+                        <input id="studentDate" type="date" class="track-field w-full border-b-2 border-slate-300 focus:border-sage-600 bg-transparent px-1 py-0.5 text-sm font-medium text-slate-900 outline-none transition">
+                    </div>
+                    <div class="sm:col-span-2 flex items-end gap-2">
+                        <label for="studentPeriod" class="text-xs font-extrabold uppercase tracking-wider text-slate-700 whitespace-nowrap pb-1">Period:</label>
+                        <input id="studentPeriod" type="text" placeholder="#" class="track-field w-full border-b-2 border-slate-300 focus:border-sage-600 bg-transparent px-1 py-0.5 text-sm font-medium text-slate-900 outline-none transition text-center sm:text-left">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. SECTION 1: STATEMENT (S) -->
+            <section class="print-card rounded-xl bg-sage-50/70 border border-sage-200 p-4 sm:p-5">
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-sage-700 text-white text-sm font-extrabold">1</span>
+                    <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-sage-900">
+                        Statement (S)
+                    </h2>
+                    <span class="text-xs font-semibold text-sage-700 uppercase tracking-wider sm:ml-1">
+                        | Read the Claim Carefully
+                    </span>
+                </div>
+
+                <!-- Highlighted Quote Box -->
+                <blockquote class="relative bg-white border-l-4 border-sage-600 rounded-r-xl rounded-l-sm px-4 py-3.5 shadow-sm mb-4">
+                    <p class="text-base sm:text-lg font-bold text-slate-900 italic leading-snug">
+                        “To feed a growing world in the future, farmers should rely more on science and technology than on traditional organic methods.”
+                    </p>
+                </blockquote>
+
+                <label for="statementParaphrase" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                    What does this statement mean? <span class="font-normal text-slate-600">(Put the claim in your own words.)</span>
+                </label>
+                <textarea id="statementParaphrase" rows="2" placeholder="In my own words, this claim is saying that..." class="track-field w-full rounded-xl border border-slate-300 focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20 bg-white p-3 text-sm text-slate-900 outline-none transition resize-y"></textarea>
+            </section>
+
+            <!-- 3. SECTION 2: OPINION (O) -->
+            <section class="print-card rounded-xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-sage-700 text-white text-sm font-extrabold">2</span>
+                        <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-sage-900">
+                            Opinion (O)
+                        </h2>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-600 sm:ml-1">
+                            What is your stance? <span class="underline decoration-sage-500 decoration-2 underline-offset-2">Circle one:</span>
+                        </span>
+                    </div>
+                    <span id="stanceStatus" class="text-xs font-semibold text-slate-400 no-print">No stance selected yet</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto pt-1">
+                    <!-- I AGREE -->
+                    <button type="button" id="btnAgree" onclick="selectStance('agree')" class="stance-btn group relative flex items-center justify-center gap-2.5 py-4 px-6 rounded-full border-2 border-slate-300 bg-slate-50 hover:border-sage-500 hover:bg-sage-50 text-slate-700 font-extrabold text-lg tracking-wide outline-none">
+                        <!-- Hand-drawn SVG circle animation -->
+                        <svg class="circle-mark pointer-events-none absolute inset-0 w-full h-full text-sage-700/70" viewBox="0 0 240 70" preserveAspectRatio="none" fill="none">
+                            <ellipse cx="120" cy="35" rx="114" ry="30" stroke="currentColor" stroke-width="3.5" stroke-dasharray="10 4" />
+                        </svg>
+                        <svg class="w-5 h-5 text-sage-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        <span>I AGREE</span>
+                    </button>
+
+                    <!-- I DISAGREE -->
+                    <button type="button" id="btnDisagree" onclick="selectStance('disagree')" class="stance-btn group relative flex items-center justify-center gap-2.5 py-4 px-6 rounded-full border-2 border-slate-300 bg-slate-50 hover:border-red-400 hover:bg-red-50 text-slate-700 font-extrabold text-lg tracking-wide outline-none">
+                        <!-- Hand-drawn SVG circle animation -->
+                        <svg class="circle-mark pointer-events-none absolute inset-0 w-full h-full text-red-600/70" viewBox="0 0 240 70" preserveAspectRatio="none" fill="none">
+                            <ellipse cx="120" cy="35" rx="114" ry="30" stroke="currentColor" stroke-width="3.5" stroke-dasharray="10 4" />
+                        </svg>
+                        <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        <span>I DISAGREE</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 4. MAIN TWO-COLUMN GRID: 3A SUPPORT & 3B QUICKDRAW -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+
+                <!-- Left Column: Section 3A — SUPPORT (S) -->
+                <section class="print-card rounded-xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-2">
+                            <span class="inline-flex items-center justify-center px-2 h-7 rounded-lg bg-sage-700 text-white text-xs font-extrabold">3A</span>
+                            <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-sage-900">
+                                Support (S)
+                            </h2>
+                            <span class="text-xs font-bold uppercase tracking-wider text-sage-600">Evidence &amp; Reasons</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-4">
+                            List 3–4 facts, data, reasons, or examples from class readings, discussion, or media:
+                        </p>
+
+                        <!-- 4 Numbered Evidence Lines -->
+                        <div class="space-y-3">
+                            <div class="flex items-start gap-2.5">
+                                <span class="mt-2 flex-shrink-0 w-5 h-5 rounded-full bg-sage-100 text-sage-800 text-xs font-bold flex items-center justify-center border border-sage-300">1</span>
+                                <textarea id="evidence1" rows="2" placeholder="Fact, example, or reason #1 (required)" class="track-field w-full rounded-lg border border-slate-300 focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20 p-2 text-sm outline-none transition resize-none"></textarea>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <span class="mt-2 flex-shrink-0 w-5 h-5 rounded-full bg-sage-100 text-sage-800 text-xs font-bold flex items-center justify-center border border-sage-300">2</span>
+                                <textarea id="evidence2" rows="2" placeholder="Fact, example, or reason #2 (required)" class="track-field w-full rounded-lg border border-slate-300 focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20 p-2 text-sm outline-none transition resize-none"></textarea>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <span class="mt-2 flex-shrink-0 w-5 h-5 rounded-full bg-sage-100 text-sage-800 text-xs font-bold flex items-center justify-center border border-sage-300">3</span>
+                                <textarea id="evidence3" rows="2" placeholder="Fact, example, or reason #3 (required, or sketch)" class="track-field w-full rounded-lg border border-slate-300 focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20 p-2 text-sm outline-none transition resize-none"></textarea>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <span class="mt-2 flex-shrink-0 w-5 h-5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center border border-slate-300">4</span>
+                                <textarea id="evidence4" rows="2" placeholder="Optional bonus evidence #4" class="track-field w-full rounded-lg border border-slate-300 focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20 p-2 text-sm outline-none transition resize-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Evidence Source Check -->
+                    <div class="mt-5 pt-4 border-t border-slate-200 bg-sage-50/60 -mx-4 -mb-4 sm:-mx-5 sm:-mb-5 p-4 rounded-b-xl">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-sage-900 mb-1">
+                            Evidence Source Check
+                        </h3>
+                        <p class="text-xs text-slate-600 mb-2.5">Where did you find your evidence? Check all:</p>
+                        <div class="flex flex-wrap gap-3">
+                            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-300 cursor-pointer hover:border-sage-500 transition text-xs font-semibold text-slate-800 select-none">
+                                <input type="checkbox" id="srcReading" class="track-check w-4 h-4 rounded text-sage-700 focus:ring-sage-500 accent-sage-700">
+                                Class Reading
+                            </label>
+                            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-300 cursor-pointer hover:border-sage-500 transition text-xs font-semibold text-slate-800 select-none">
+                                <input type="checkbox" id="srcDiscussion" class="track-check w-4 h-4 rounded text-sage-700 focus:ring-sage-500 accent-sage-700">
+                                Discussion
+                            </label>
+                            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-slate-300 cursor-pointer hover:border-sage-500 transition text-xs font-semibold text-slate-800 select-none">
+                                <input type="checkbox" id="srcMedia" class="track-check w-4 h-4 rounded text-sage-700 focus:ring-sage-500 accent-sage-700">
+                                Video / Media
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Right Column: Section 3B — SKETCH YOUR IDEA -->
+                <section class="print-card rounded-xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col">
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                        <span class="inline-flex items-center justify-center px-2 h-7 rounded-lg bg-harvest-500 text-white text-xs font-extrabold">3B</span>
+                        <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-slate-900">
+                            Sketch Your Idea (S)
+                        </h2>
+                        <span class="text-xs font-bold uppercase tracking-wider text-harvest-600">Sketch Your Idea</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 mb-3">
+                        Draw an illustration, diagram, or symbol showing your key point or its effect:
+                    </p>
+
+                    <!-- Drawing Toolbar (Hidden on Print) -->
+                    <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-t-xl p-2 border-b-0">
+                        <!-- Color Swatches -->
+                        <div class="flex items-center gap-1.5" role="group" aria-label="Color palette">
+                            <button type="button" onclick="setColor('#1E293B', this)" title="Charcoal Black" class="color-swatch w-6 h-6 rounded-full bg-slate-800 ring-2 ring-offset-1 ring-slate-800 transition"></button>
+                            <button type="button" onclick="setColor('#265340', this)" title="Forest Green" class="color-swatch w-6 h-6 rounded-full bg-[#265340] ring-1 ring-slate-300 hover:scale-110 transition"></button>
+                            <button type="button" onclick="setColor('#92400E', this)" title="Brown" class="color-swatch w-6 h-6 rounded-full bg-[#92400E] ring-1 ring-slate-300 hover:scale-110 transition"></button>
+                            <button type="button" onclick="setColor('#2563EB', this)" title="Blue" class="color-swatch w-6 h-6 rounded-full bg-blue-600 ring-1 ring-slate-300 hover:scale-110 transition"></button>
+                            <button type="button" onclick="setColor('#D97706', this)" title="Harvest Orange" class="color-swatch w-6 h-6 rounded-full bg-amber-600 ring-1 ring-slate-300 hover:scale-110 transition"></button>
+                            <button type="button" onclick="setColor('#DC2626', this)" title="Red (Partner Color)" class="color-swatch w-6 h-6 rounded-full bg-red-600 ring-1 ring-slate-300 hover:scale-110 transition"></button>
+                        </div>
+
+                        <!-- Brush Size & Actions -->
+                        <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-1.5" title="Brush Size">
+                                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                                <input id="brushSize" type="range" min="1" max="14" value="3" class="w-14 sm:w-16 accent-sage-700 cursor-pointer">
+                                <span class="w-3 h-3 rounded-full bg-slate-400"></span>
+                            </div>
+
+                            <div class="h-4 w-px bg-slate-300 mx-0.5"></div>
+
+                            <button type="button" id="eraserBtn" onclick="toggleEraser()" title="Toggle Eraser" class="px-2 py-1 text-[11px] font-semibold rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">
+                                Eraser
+                            </button>
+                            <button type="button" onclick="undoCanvas()" title="Undo Last Stroke" class="px-2 py-1 text-[11px] font-semibold rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">
+                                Undo
+                            </button>
+                            <button type="button" onclick="clearCanvas()" title="Clear Canvas" class="px-2 py-1 text-[11px] font-semibold rounded-md border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition">
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Canvas Container -->
+                    <div class="canvas-wrapper relative flex-1 min-h-[260px] w-full canvas-grid border-2 border-dashed border-slate-300 rounded-b-xl overflow-hidden">
+                        <canvas id="sketchCanvas"></canvas>
+                        <!-- Disappearing Placeholder Hint -->
+                        <div id="canvasHint" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-4 text-center select-none transition-opacity duration-300">
+                            <svg class="w-10 h-10 mb-2 opacity-40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                            <span class="font-hand text-xl sm:text-2xl text-slate-400">Sketch, label, or use symbols here</span>
+                        </div>
+                    </div>
+
+                    <!-- Caption Input -->
+                    <div class="mt-3 flex items-center gap-2">
+                        <label for="sketchCaption" class="text-xs font-extrabold uppercase tracking-wider text-slate-800 whitespace-nowrap">Caption:</label>
+                        <input id="sketchCaption" type="text" placeholder="Caption for reason (if you drew) #3" class="track-field w-full rounded-lg border border-slate-300 focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20 px-3 py-1.5 text-sm outline-none transition">
+                    </div>
+                </section>
+            </div>
+
+            <!-- 5. BOTTOM SECTION: PARTNER SHARE & CHALLENGE -->
+            <section class="print-card rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-slate-900">
+                        Partner Share &amp; Challenge
+                    </h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 mb-4">
+                    Swap with a partner: add 1 new idea in a different color, or write the strongest argument for the opposite side on the back.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                   <!-- Partner's New Idea -->
+                <div id="partnerCard" class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-3.5 transition-colors">
+                <div class="flex items-center justify-between mb-1.5">
+                    <label id="partnerLabel" for="partnerIdea" class="text-xs font-extrabold uppercase tracking-wider text-indigo-900">
+                    Partner's New Idea
+                    </label>
+                    <button type="button" id="partnerColorBtn" onclick="cyclePartnerColor()" title="Click to change partner color" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold uppercase tracking-wider hover:opacity-80 transition cursor-pointer">
+                    <span id="partnerColorDot" class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                    <span id="partnerColorName">Partner Color</span>
+                    </button>
+                </div>
+    <textarea id="partnerIdea" rows="2" placeholder="Partner: add one new fact, question, or example here..." class="track-field w-full rounded-lg border border-indigo-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 bg-white p-2.5 text-sm font-medium text-indigo-700 placeholder:text-indigo-300 outline-none transition resize-none"></textarea>
+</div>
+
+                    <!-- Opposite Side Challenge -->
+                    <div class="bg-white border border-slate-300 rounded-xl p-3.5">
+                        <label for="oppositeChallenge" class="block text-xs font-extrabold uppercase tracking-wider text-slate-800 mb-1.5">
+                            Opposite Side Challenge
+                        </label>
+                        <textarea id="oppositeChallenge" rows="2" placeholder="What is the strongest argument someone on the opposite side might make?" class="track-field w-full rounded-lg border border-slate-300 focus:border-sage-600 focus:ring-2 focus:ring-sage-500/20 p-2.5 text-sm text-slate-800 outline-none transition resize-none"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. FOOTER -->
+            <footer class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                <p class="font-semibold text-slate-600">S-O-S Summary + QuickDraw (v2) Agricultural Technology</p>
+                <p class="italic">Adapted from Judith Dodge, 25 Quick Formative Assessments</p>
+            </footer>
+        </div>
+    </main>
+
+    <!-- Custom Confirmation Modal for Reset Form -->
+    <div id="resetModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-6 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Reset Worksheet?</h3>
+                    <p class="text-xs text-slate-600 mt-0.5">This will clear all your answers, your stance, and your QuickDraw sketch.</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="closeResetModal()" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+                    Cancel
+                </button>
+                <button type="button" onclick="confirmReset()" class="px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-sm transition">
+                    Yes, Reset All
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           STATE & INITIALIZATION
+        ========================================================= */
+        let selectedStance = null;
+        let hasDrawn = false;
+
+        // Canvas state
+        const canvas = document.getElementById('sketchCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasHint = document.getElementById('canvasHint');
+        const brushSizeInput = document.getElementById('brushSize');
+        const eraserBtn = document.getElementById('eraserBtn');
+
+        let isDrawing = false;
+        let currentColor = '#1E293B';
+        let isEraser = false;
+        let undoStack = [];
+
+        // Set today's date as default on load
+        window.addEventListener('DOMContentLoaded', () => {
+            const dateInput = document.getElementById('studentDate');
+            if (!dateInput.value) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.value = today;
+            }
+            resizeCanvas(false);
+            updateProgress();
+        });
+
+        /* =========================================================
+           OPINION / STANCE SELECTION
+        ========================================================= */
+        function selectStance(stance) {
+            selectedStance = stance;
+            const btnAgree = document.getElementById('btnAgree');
+            const btnDisagree = document.getElementById('btnDisagree');
+            const stanceStatus = document.getElementById('stanceStatus');
+
+            btnAgree.classList.remove('selected-agree');
+            btnDisagree.classList.remove('selected-disagree');
+
+            if (stance === 'agree') {
+                btnAgree.classList.add('selected-agree');
+                stanceStatus.textContent = 'Stance: I AGREE';
+                stanceStatus.className = 'text-xs font-bold text-sage-700 no-print';
+            } else {
+                btnDisagree.classList.add('selected-disagree');
+                stanceStatus.textContent = 'Stance: I DISAGREE';
+                stanceStatus.className = 'text-xs font-bold text-red-700 no-print';
+            }
+            updateProgress();
+        }
+
+        /* =========================================================
+           LIVE COMPLETION PROGRESS BAR
+        ========================================================= */
+        function updateProgress() {
+            const checks = [
+                document.getElementById('studentName').value.trim().length > 0,
+                document.getElementById('statementParaphrase').value.trim().length > 0,
+                selectedStance !== null,
+                document.getElementById('evidence1').value.trim().length > 0,
+                document.getElementById('evidence2').value.trim().length > 0,
+                document.getElementById('evidence3').value.trim().length > 0,
+                document.getElementById('srcReading').checked ||
+                document.getElementById('srcDiscussion').checked ||
+                document.getElementById('srcMedia').checked,
+                hasDrawn,
+                document.getElementById('sketchCaption').value.trim().length > 0
+            ];
+
+            const completed = checks.filter(Boolean).length;
+            const percent = Math.round((completed / checks.length) * 100);
+
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('progressText').textContent = percent + '%';
+        }
+
+        // Attach listeners to all inputs and checkboxes
+        document.querySelectorAll('.track-field').forEach(el => {
+            el.addEventListener('input', updateProgress);
+        });
+        document.querySelectorAll('.track-check').forEach(el => {
+            el.addEventListener('change', updateProgress);
+        });
+
+        /* =========================================================
+           HTML5 CANVAS DRAWING PAD (Mouse, Touch & Stylus)
+        ========================================================= */
+        function resizeCanvas(preserve = true) {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+
+            let tempData = null;
+            if (preserve && canvas.width > 0 && canvas.height > 0) {
+                tempData = canvas.toDataURL();
+            }
+
+            canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+            canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            if (tempData) {
+                const img = new Image();
+                img.onload = () => {
+                    ctx.drawImage(img, 0, 0, rect.width, rect.height);
+                };
+                img.src = tempData;
+            }
+        }
+
+        window.addEventListener('resize', () => resizeCanvas(true));
+
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function saveUndoState() {
+            if (undoStack.length >= 25) undoStack.shift();
+            undoStack.push(canvas.toDataURL());
+        }
+
+        function startDraw(e) {
+            if (e.cancelable) e.preventDefault();
+            saveUndoState();
+            isDrawing = true;
+            if (!hasDrawn) {
+                hasDrawn = true;
+                canvasHint.style.opacity = '0';
+                updateProgress();
+            }
+            const pos = getPointerPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+            ctx.lineWidth = parseInt(brushSizeInput.value, 10);
+            ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+            ctx.strokeStyle = isEraser ? 'rgba(0,0,0,1)' : currentColor;
+            // Draw a dot for single taps/clicks
+            ctx.lineTo(pos.x + 0.1, pos.y + 0.1);
+            ctx.stroke();
+        }
+
+        function moveDraw(e) {
+            if (!isDrawing) return;
+            if (e.cancelable) e.preventDefault();
+            const pos = getPointerPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        }
+
+        function stopDraw() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            ctx.closePath();
+        }
+
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', moveDraw);
+        window.addEventListener('mouseup', stopDraw);
+
+        canvas.addEventListener('touchstart', startDraw, { passive: false });
+        canvas.addEventListener('touchmove', moveDraw, { passive: false });
+        window.addEventListener('touchend', stopDraw);
+
+        function setColor(color, btn) {
+            currentColor = color;
+            isEraser = false;
+            eraserBtn.classList.remove('bg-sage-700', 'text-white', 'border-sage-700');
+            eraserBtn.classList.add('bg-white', 'text-slate-700', 'border-slate-300');
+
+            document.querySelectorAll('.color-swatch').forEach(swatch => {
+                swatch.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-800');
+                swatch.classList.add('ring-1', 'ring-slate-300');
+            });
+            btn.classList.remove('ring-1', 'ring-slate-300');
+            btn.classList.add('ring-2', 'ring-offset-1', 'ring-slate-800');
+        }
+
+        function toggleEraser() {
+            isEraser = !isEraser;
+            if (isEraser) {
+                eraserBtn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300');
+                eraserBtn.classList.add('bg-sage-700', 'text-white', 'border-sage-700');
+            } else {
+                eraserBtn.classList.remove('bg-sage-700', 'text-white', 'border-sage-700');
+                eraserBtn.classList.add('bg-white', 'text-slate-700', 'border-slate-300');
+            }
+        }
+
+        function undoCanvas() {
+            if (undoStack.length === 0) return;
+            const prevState = undoStack.pop();
+            const img = new Image();
+            const rect = canvas.getBoundingClientRect();
+            img.onload = () => {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.clearRect(0, 0, rect.width, rect.height);
+                ctx.drawImage(img, 0, 0, rect.width, rect.height);
+            };
+            img.src = prevState;
+            if (undoStack.length === 0) {
+                hasDrawn = false;
+                canvasHint.style.opacity = '1';
+                updateProgress();
+            }
+        }
+
+        function clearCanvas(saveState = true) {
+            if (saveState && hasDrawn) saveUndoState();
+            const rect = canvas.getBoundingClientRect();
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.clearRect(0, 0, rect.width, rect.height);
+            hasDrawn = false;
+            canvasHint.style.opacity = '1';
+            updateProgress();
+        }
+
+        /* =========================================================
+           RESET MODAL LOGIC (No native confirm/alert)
+        ========================================================= */
+        const resetModal = document.getElementById('resetModal');
+
+        function openResetModal() {
+            resetModal.classList.remove('hidden');
+            resetModal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            resetModal.classList.add('hidden');
+            resetModal.classList.remove('flex');
+        }
+
+        function confirmReset() {
+            // Clear text inputs & textareas
+            document.querySelectorAll('.track-field').forEach(el => {
+                if (el.id === 'studentDate') {
+                    el.value = new Date().toISOString().split('T')[0];
+                } else {
+                    el.value = '';
+                }
+            });
+            // Uncheck checkboxes
+            document.querySelectorAll('.track-check').forEach(el => el.checked = false);
+            // Reset stance
+            selectedStance = null;
+            document.getElementById('btnAgree').classList.remove('selected-agree');
+            document.getElementById('btnDisagree').classList.remove('selected-disagree');
+            const stanceStatus = document.getElementById('stanceStatus');
+            stanceStatus.textContent = 'No stance selected yet';
+            stanceStatus.className = 'text-xs font-semibold text-slate-400 no-print';
+            // Clear canvas & undo history
+            undoStack = [];
+            clearCanvas(false);
+            // Close modal & refresh progress
+            closeResetModal();
+            updateProgress();
+        }
+        /* =========================================================
+           SAVE WORKSHEET AS PNG (Pure HTML5 Canvas - No Libraries)
+        ========================================================= */
+        function saveWorksheetAsPNG() {
+            // 1. Grab student inputs using your exact HTML IDs
+            const name = document.getElementById('studentName').value.trim() || 'Student';
+            const date = document.getElementById('studentDate').value.trim() || '';
+            const period = document.getElementById('studentPeriod').value.trim() || '';
+            const statement = document.getElementById('statementParaphrase').value.trim() || '(No response)';
+            const opinion = selectedStance ? (selectedStance === 'agree' ? 'I AGREE' : 'I DISAGREE') : 'Not selected';
+
+            const evidenceItems = [
+                document.getElementById('evidence1').value.trim(),
+                document.getElementById('evidence2').value.trim(),
+                document.getElementById('evidence3').value.trim(),
+                document.getElementById('evidence4').value.trim()
+            ].filter(Boolean);
+
+            const sources = [];
+            if (document.getElementById('srcReading').checked) sources.push('Class Reading');
+            if (document.getElementById('srcDiscussion').checked) sources.push('Discussion');
+            if (document.getElementById('srcMedia').checked) sources.push('Video / Media');
+
+            const sketchCanvasEl = document.getElementById('sketchCanvas');
+            const caption = document.getElementById('sketchCaption').value.trim() || '(No caption)';
+            const partnerIdea = document.getElementById('partnerIdea').value.trim() || '(No partner note)';
+            const oppositeChallenge = document.getElementById('oppositeChallenge').value.trim() || '(No response)';
+
+            // 2. Create offscreen high-res canvas
+            const out = document.createElement('canvas');
+            out.width = 1200;
+            out.height = 1600;
+            const octx = out.getContext('2d');
+
+            // Helper to wrap long text automatically
+            function drawWrappedText(text, x, y, maxWidth, lineHeight) {
+                const words = text.split(/\s+/);
+                let line = '';
+                for (let i = 0; i < words.length; i++) {
+                    const testLine = line + words[i] + ' ';
+                    if (octx.measureText(testLine).width > maxWidth && i > 0) {
+                        octx.fillText(line, x, y);
+                        line = words[i] + ' ';
+                        y += lineHeight;
+                    } else {
+                        line = testLine;
+                    }
+                }
+                octx.fillText(line, x, y);
+                return y + lineHeight;
+            }
+
+            // 3. Background & Header Banner
+            octx.fillStyle = '#FAF9F5';
+            octx.fillRect(0, 0, out.width, out.height);
+
+            octx.fillStyle = '#1d2e23';
+            octx.fillRect(0, 0, out.width, 135);
+
+            octx.fillStyle = '#FFFFFF';
+            octx.font = 'italic bold 26px sans-serif';
+            octx.fillText('Take a Stand & Sketch  •  S-O-S Summary plus QuickDraw', 50, 56);
+            octx.fillStyle = '#e8781f';
+            octx.font = 'bold 34px sans-serif';
+            octx.fillText('THE GREEN REVOLUTION  |  GRADE 6', 50, 102);
+
+            // 4. Student Info Bar
+            octx.fillStyle = '#1E293B';
+            octx.font = 'bold 20px sans-serif';
+            octx.fillText(`Name: ${name}`, 50, 180);
+            octx.fillText(`Date: ${date}`, 580, 180);
+            octx.fillText(`Period: ${period}`, 910, 180);
+            octx.strokeStyle = '#C5DDD0';
+            octx.lineWidth = 2;
+            octx.beginPath();
+            octx.moveTo(50, 200);
+            octx.lineTo(1150, 200);
+            octx.stroke();
+
+            // 5. Section 1: Statement
+            let y = 245;
+            octx.fillStyle = '#265340';
+            octx.font = 'bold 22px sans-serif';
+            octx.fillText('1. STATEMENT (Claim):', 50, y);
+
+            octx.fillStyle = '#334155';
+            octx.font = 'italic 18px sans-serif';
+            y = drawWrappedText(
+                '“To feed a growing world in the future, farmers should rely more on science and technology than on traditional organic methods.”',
+                50,
+                y + 30,
+                1100,
+                25
+            );
+
+            y += 14;
+            octx.fillStyle = '#265340';
+            octx.font = 'bold 18px sans-serif';
+            octx.fillText('In my own words:', 50, y);
+
+            octx.fillStyle = '#1E293B';
+            octx.font = '19px sans-serif';
+            y = drawWrappedText(statement, 50, y + 28, 1100, 28);
+
+            // 6. Section 2: Opinion
+            y += 30;
+            octx.fillStyle = '#265340';
+            octx.font = 'bold 22px sans-serif';
+            octx.fillText('2. OPINION / STANCE:', 50, y);
+            octx.fillStyle = selectedStance === 'disagree' ? '#B91C1C' : (selectedStance === 'agree' ? '#152F24' : '#64748B');
+            octx.font = 'bold 24px sans-serif';
+            octx.fillText(opinion, 320, y);
+
+            // 7. Section 3A: Support (Left Column)
+            y += 60;
+            const colTopY = y;
+            octx.fillStyle = '#265340';
+            octx.font = 'bold 22px sans-serif';
+            octx.fillText('3A. SUPPORT (Evidence & Reasons):', 50, y);
+
+            let evY = y + 36;
+            octx.fillStyle = '#1E293B';
+            octx.font = '18px sans-serif';
+            if (evidenceItems.length === 0) {
+                evY = drawWrappedText('(No evidence entered)', 50, evY, 520, 26);
+            } else {
+                evidenceItems.forEach((item, idx) => {
+                    evY = drawWrappedText(`${idx + 1}. ${item}`, 50, evY, 520, 26);
+                    evY += 12;
+                });
+            }
+
+            // Evidence Sources
+            evY += 15;
+            octx.fillStyle = '#265340';
+            octx.font = 'bold 17px sans-serif';
+            octx.fillText(`Sources: ${sources.length > 0 ? sources.join(', ') : 'None checked'}`, 50, evY);
+
+            // 8. Section 3B: QuickDraw (Right Column)
+            octx.fillStyle = '#D97706';
+            octx.font = 'bold 22px sans-serif';
+            octx.fillText('3B. QUICKDRAW:', 610, colTopY);
+
+            octx.fillStyle = '#FFFFFF';
+            octx.fillRect(610, colTopY + 18, 540, 360);
+            octx.strokeStyle = '#94A3B8';
+            octx.lineWidth = 2;
+            octx.strokeRect(610, colTopY + 18, 540, 360);
+
+            if (sketchCanvasEl && hasDrawn) {
+                octx.drawImage(sketchCanvasEl, 610, colTopY + 18, 540, 360);
+            } else {
+                octx.fillStyle = '#94A3B8';
+                octx.font = 'italic 20px sans-serif';
+                octx.fillText('(No sketch drawn)', 790, colTopY + 205);
+            }
+
+            octx.fillStyle = '#475569';
+            octx.font = 'italic 17px sans-serif';
+            drawWrappedText(`Caption: ${caption}`, 610, colTopY + 410, 540, 24);
+
+            // 9. Partner Share & Opposite Side Challenge
+            const bottomY = Math.max(evY + 60, colTopY + 490);
+            octx.strokeStyle = '#CBD5E1';
+            octx.beginPath();
+            octx.moveTo(50, bottomY - 25);
+            octx.lineTo(1150, bottomY - 25);
+            octx.stroke();
+
+            octx.fillStyle = '#3730A3';
+            octx.font = 'bold 20px sans-serif';
+            octx.fillText("PARTNER'S NEW IDEA:", 50, bottomY + 10);
+            octx.fillStyle = '#312E81';
+            octx.font = '18px sans-serif';
+            drawWrappedText(partnerIdea, 50, bottomY + 40, 520, 26);
+
+            octx.fillStyle = '#1E293B';
+            octx.font = 'bold 20px sans-serif';
+            octx.fillText('OPPOSITE SIDE CHALLENGE:', 610, bottomY + 10);
+            octx.fillStyle = '#334155';
+            octx.font = '18px sans-serif';
+            drawWrappedText(oppositeChallenge, 610, bottomY + 40, 540, 26);
+
+            // 10. Trigger PNG Download
+            const link = document.createElement('a');
+            link.download = `${name.replace(/\s+/g, '_')}_GreenRevolution_SOS.png`;
+            link.href = out.toDataURL('image/png');
+            link.click();
+        }
+        /* =========================================================
+           PARTNER COLOR CYCLER (5 Colors)
+        ========================================================= */
+        const partnerColors = [
+            {
+                name: 'Indigo',
+                card: 'bg-indigo-50/60 border-indigo-200',
+                label: 'text-indigo-900',
+                btn: 'bg-indigo-100 text-indigo-700',
+                dot: 'bg-indigo-600',
+                textarea: 'border-indigo-300 focus:border-indigo-600 focus:ring-indigo-500/20 text-indigo-700 placeholder:text-indigo-300',
+                hexTitle: '#3730A3',
+                hexText: '#312E81'
+            },
+            {
+                name: 'Teal',
+                card: 'bg-teal-50/60 border-teal-200',
+                label: 'text-teal-900',
+                btn: 'bg-teal-100 text-teal-700',
+                dot: 'bg-teal-600',
+                textarea: 'border-teal-300 focus:border-teal-600 focus:ring-teal-500/20 text-teal-700 placeholder:text-teal-300',
+                hexTitle: '#115E59',
+                hexText: '#134E4A'
+            },
+            {
+                name: 'Amber',
+                card: 'bg-amber-50/60 border-amber-200',
+                label: 'text-amber-900',
+                btn: 'bg-amber-100 text-amber-800',
+                dot: 'bg-amber-600',
+                textarea: 'border-amber-300 focus:border-amber-600 focus:ring-amber-500/20 text-amber-800 placeholder:text-amber-300',
+                hexTitle: '#92400E',
+                hexText: '#78350F'
+            },
+            {
+                name: 'Rose',
+                card: 'bg-rose-50/60 border-rose-200',
+                label: 'text-rose-900',
+                btn: 'bg-rose-100 text-rose-700',
+                dot: 'bg-rose-600',
+                textarea: 'border-rose-300 focus:border-rose-600 focus:ring-rose-500/20 text-rose-700 placeholder:text-rose-300',
+                hexTitle: '#9F1239',
+                hexText: '#881337'
+            },
+            {
+                name: 'Emerald',
+                card: 'bg-emerald-50/60 border-emerald-200',
+                label: 'text-emerald-900',
+                btn: 'bg-emerald-100 text-emerald-700',
+                dot: 'bg-emerald-600',
+                textarea: 'border-emerald-300 focus:border-emerald-600 focus:ring-emerald-500/20 text-emerald-700 placeholder:text-emerald-300',
+                hexTitle: '#065F46',
+                hexText: '#064E3B'
+            }
+        ];
+
+        let partnerColorIndex = 0;
+
+        function cyclePartnerColor() {
+            partnerColorIndex = (partnerColorIndex + 1) % partnerColors.length;
+            const c = partnerColors[partnerColorIndex];
+
+            document.getElementById('partnerCard').className = `${c.card} border rounded-xl p-3.5 transition-colors`;
+            document.getElementById('partnerLabel').className = `text-xs font-extrabold uppercase tracking-wider ${c.label}`;
+            document.getElementById('partnerColorBtn').className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full ${c.btn} text-[10px] font-bold uppercase tracking-wider hover:opacity-80 transition cursor-pointer`;
+            document.getElementById('partnerColorDot').className = `w-2.5 h-2.5 rounded-full ${c.dot}`;
+            document.getElementById('partnerColorName').textContent = `Color: ${c.name}`;
+            document.getElementById('partnerIdea').className = `track-field w-full rounded-lg border ${c.textarea} focus:ring-2 bg-white p-2.5 text-sm font-medium outline-none transition resize-none`;
+        }
+    </script>
+</body>
+</html>
